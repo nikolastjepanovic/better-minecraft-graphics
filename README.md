@@ -1,6 +1,21 @@
+<div align="center">
+
 # Better Minecraft Graphics
 
-Realistic light, water, sky and creatures for Minecraft Java Edition 26.4 and newer. It draws directly with the renderer of the game and needs neither Iris nor Sodium nor a shader pack.
+**Realistic light, water, sky and creatures for Minecraft Java Edition 26.4 and newer. It draws directly with the renderer of the game and needs neither Iris nor Sodium nor a shader pack.**
+
+Free and open source · Only needs Fabric Loader
+
+[![Download](https://img.shields.io/github/v/release/nikolastjepanovic/better-minecraft-graphics?style=for-the-badge&label=download&color=2ea44f)](https://github.com/nikolastjepanovic/better-minecraft-graphics/releases/latest)
+
+[![Downloads](https://img.shields.io/github/downloads/nikolastjepanovic/better-minecraft-graphics/total)](https://github.com/nikolastjepanovic/better-minecraft-graphics/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Minecraft](https://img.shields.io/badge/minecraft-26.4%20and%20newer-3C8527)
+![Loader](https://img.shields.io/badge/loader-Fabric-DBB69B)
+
+**[Download](https://github.com/nikolastjepanovic/better-minecraft-graphics/releases/latest)** · [What it does](#what-it-does) · [Installation](#how-to-install) · [Requirements](#requirements) · [Limits](#limits) · [Build](#build) · [License](#license)
+
+</div>
 
 ## What it does
 
