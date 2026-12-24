@@ -41,7 +41,7 @@ Mat steel(vec3 p,vec3 n,vec3 tint,float worn){ // forged and brushed metal
   float scr=noise(vec3(p.x*140.,p.y*6.,p.z*140.))+.6*noise(vec3(p.x*24.,p.y*90.,p.z*30.)); float spot=smoothstep(.52,.75,fbm(p*7.+3.)); vec3 m=rough3(rough3(n,p,vec3(5.).x,.035+.10*worn),vec3(p.x*3.,p.y*.3,p.z*3.),22.,.015+.02*worn);
   Mat r=plain(tint*(.86+.16*scr)*(1.-worn*.42*spot),.17+.15*worn+.06*scr+.25*worn*spot,m); r.metal=1.; return r; }
 Mat iron(vec3 p,vec3 n){ return steel(p,n,vec3(.60,.60,.61),.35); }
-Mat gold(vec3 p,vec3 n){ return steel(p,n,vec3(1.,.70,.27),.12); }
+Mat gold(vec3 p,vec3 n){ return steel(p,n,vec3(1.,.63,.15),.10); }
 Mat copper(vec3 p,vec3 n){ return steel(p,n,vec3(.93,.50,.33),.25); }
 Mat netherite(vec3 p,vec3 n){ return steel(p,n,vec3(.125,.108,.118),.7); }
 Mat wood(vec3 p,vec3 n,vec3 c){ // fibers run along y

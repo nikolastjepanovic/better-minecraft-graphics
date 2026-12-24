@@ -2,13 +2,23 @@ in vec2 uv; uniform vec3 view=vec3(0,0,1); layout(location=0) out vec4 result;
 #ifndef FAR
 #define FAR 1.6
 #endif
+#ifdef CALM
+#define FLOOR .75
+#else
+#define FLOOR .28
+#endif
 #ifndef STEPS
 #define STEPS 110
 #endif
 vec3 studio(vec3 d){ // a big window up left, a bright strip on the right, a light wall and a dark floor
   vec3 c=mix(vec3(.20,.19,.18),vec3(.62,.66,.72),smoothstep(-.5,.9,d.y)); vec3 k=normalize(vec3(-.55,.70,.62)); vec3 u=normalize(cross(vec3(0,1,0),k)),v=cross(k,u); float f=dot(d,k);
   if(f>0.){ vec2 q=vec2(dot(d,u),dot(d,v))/f; float w=smoothstep(.62,.50,abs(q.x))*smoothstep(.62,.50,abs(q.y)); c+=w*vec3(4.6,4.45,4.2)*(.55+.45*smoothstep(-.7,.6,q.y+q.x*.4)); }
-  c+=vec3(2.2,2.4,2.8)*smoothstep(.10,.03,abs(d.x-.86))*smoothstep(-.7,.2,d.y+.4)*smoothstep(-.5,.1,d.z+.3); c+=vec3(.9,.86,.8)*smoothstep(.75,1.,d.z)*.30*(1.+.8*d.y); c*=mix(1.,.28,smoothstep(.0,.35,-d.y)*smoothstep(-.9,-.1,d.z)); return c; }
+#ifdef CALM
+  c+=vec3(1.3,1.35,1.45)*smoothstep(.55,1.,dot(d,normalize(vec3(.95,.15,.10)))); // round and shiny things would show the strip as a ring
+#else
+  c+=vec3(2.2,2.4,2.8)*smoothstep(.10,.03,abs(d.x-.86))*smoothstep(-.7,.2,d.y+.4)*smoothstep(-.5,.1,d.z+.3);
+#endif
+  c+=vec3(.9,.86,.8)*smoothstep(.75,1.,d.z)*.30*(1.+.8*d.y); c*=mix(1.,FLOOR,smoothstep(.0,.35,-d.y)*smoothstep(-.9,-.1,d.z)); return c; }
 vec3 nrm(vec3 p){ vec2 e=vec2(1,-1)*max(pixel*.45,.0009); return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx)); }
 bool hit(inout vec3 o,vec3 d,float sgn,out int id,out vec3 l){ float t=0.; for(int i=0;i<STEPS;i++){ float h=map(o+d*t)*sgn; if(h<.0006){ map(o+d*t); id=ID; l=LOCAL; o+=d*t; return true; } t+=h*.88; if(t>4.5||dot(o+d*t,o+d*t)>FAR*FAR*3.) return false; } if(map(o+d*t)*sgn<.006){ id=ID; l=LOCAL; o+=d*t; return true; } return false; }
 vec3 around(vec3 n){ float a=2.*PI*rnd(),z=2.*rnd()-1.,s=sqrt(1.-z*z); return normalize(n*1.0001+vec3(s*cos(a),s*sin(a),z)); }

@@ -3,7 +3,7 @@ from book import *
 METAL = dict(iron='steel(l,n,vec3(.62,.62,.63),.25)', gold='gold(l,n)', copper='copper(l,n)', netherite='netherite(l,n)')
 @thing('(iron|gold|copper|netherite)_ingot|brick|nether_brick|resin_brick')
 def ingot(n):
-    if n.endswith('ingot'): return 'float d=9.; ' + V(.62, .62) + 'float t=(q.y+.20)*.22; float s=box(q,vec3(.86-t,.22,.40-t),.05); s=ss(s,box(q-vec3(0,.24,0),vec3(.62,.05,.20),.04),.03); s-=.006*noise(q*7.); d=part(d,s*.9,1,q); return d;', matters({1: METAL[n[:-6]]})
+    if n.endswith('ingot'): return 'float d=9.; ' + V(.62, .62) + 'float t=(q.y+.20)*.22; float s=box(q,vec3(.86-t,.22,.40-t),.05); s=ss(s,box(q-vec3(0,.24,0),vec3(.62,.05,.20),.04),.03); s-=.006*noise(q*7.); d=part(d,s*.9,1,q); return d;', matters({1: METAL[n[:-6]]}), dict(calm=n[0] == 'g')
     c = {'brick': 'clay(l,n,mix(vec3(.42,.12,.065),vec3(.30,.075,.045),fbm(l*3.)))', 'nether_brick': 'clay(l,n,vec3(.060,.018,.022))', 'resin_brick': 'wax(l,n,vec3(.85,.20,.012))'}[n]
     return 'float d=9.; ' + V(.62, .62) + 'float s=box(q,vec3(.86,.25,.42),.045)+.03*(fbm3(q*4.)-.4)*smoothstep(.0,.9,length(q)); s=max(s,-(length((q-vec3(.92,.28,.40))*vec3(1,1,1))-.16-.05*noise(q*9.))); d=part(d,s*.8,1,q); return d;', matters({1: c})
 @thing('(iron|gold|copper)_nugget')

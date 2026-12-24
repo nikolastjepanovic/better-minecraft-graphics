@@ -22,8 +22,8 @@ def smooth_art(a, size=256):
     big = lambda q: np.asarray(Image.fromarray(q).resize((size, size), Image.BICUBIC))
     return np.dstack([big(c[..., i]) for i in range(3)] + [big(al[..., 0])]).clip(0, 1).astype('float32')
 
-def render(code, size=128, over=4, spp=96, art=None, art2=None, batch=6, exposure=.66, params=(), fit=False):
-    start(); n = size * over; src = '#version 430\n' + LIB + '\n' + code + '\n' + TRACE
+def render(code, size=128, over=4, spp=96, art=None, art2=None, batch=6, exposure=.66, params=(), fit=False, calm=False):
+    start(); n = size * over; src = '#version 430\n' + ('#define CALM\n' if calm else '') + LIB + '\n' + code + '\n' + TRACE
     try: prog = ctx.program(vertex_shader=QUAD, fragment_shader=src)
     except moderngl.Error as e:
         import re; lines = src.split('\n'); m = re.search(r'0\((\d+)\)', str(e)); raise RuntimeError(str(e)[:1200] + '\n>> ' + (lines[int(m[1]) - 1] if m else ''))

@@ -2,7 +2,7 @@ plugins {
     id("net.fabricmc.fabric-loom") version "1.20.2"
 }
 
-version = "0.2.1"
+version = "0.2.2"
 base.archivesName = "better-minecraft-graphics"
 
 dependencies {
