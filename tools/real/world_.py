@@ -1,0 +1,84 @@
+"""Boats, doors, signs, lamps and other things that are put into the world."""
+from book import *
+from tools_ import spear_
+import book
+W = 'acacia|birch|cherry|dark_oak|jungle|mangrove|oak|pale_oak|spruce|poplar|bamboo|crimson|warped'
+def wood_of(n): return next(k for k in sorted(WOODS, key=len, reverse=True) if n.startswith(k + '_'))
+def wd(k, p='l', f=1.0): return f'wood({p},n,{v3([x * f for x in WOODS[k]])})'
+IRON_ = 'steel(l,n,vec3(.20,.195,.19),.75)'
+@thing('(wooden|stone|copper|iron|golden|diamond|netherite)_spear_in_hand')
+def spear_hand(n):
+    c, m = spear_(n, 1); c = c.replace('float d=9.;', 'float d=9.; p.x=-p.x;', 1).replace('q=ry(q,.42);', 'q=ry(q,.42); q.xz*=1.5; q.y*=.99;'); i = c.rindex('return d;'); return c[:i] + 'return d*.62;', m, dict(size=256)
+@thing(f'({W})_(chest_)?(boat|raft)')
+def boat(n):
+    k = wood_of(n); chest = '_chest_' in n; raft = n.endswith('raft')
+    if raft: g = 'for(int i=0;i<7;i++){ float x=-.60+.20*float(i); d=part(d,max(length(vec2(q.x-x,q.y+.10))-.105-.012*exp(-pow((fract(q.z*1.6+.37*float(i))-.5)*9.,2.)),abs(q.z)-.98+.05*float(i%2)),1,q.xzy); } for(int i=-1;i<2;i+=2) d=part(d,max(length(vec2(q.z-.62*float(i),q.y-.05))-.075,abs(q.x)-.74),1,q.yxz); for(int i=0;i<7;i++) for(int j=-1;j<2;j+=2) d=part(d,ring(rx(q-vec3(-.60+.20*float(i),-.02,.62*float(j)),PI/2.).xzy.xzy,.115,.018),3,q);'
+    else: g = 'float z=q.z; float hw=.50*sqrt(max(1.-pow(abs(z)/1.02,2.4),0.)); float sheer=.16+.16*z*z; float hull=length(vec2(q.x/max(hw,.02),(q.y-sheer)/.62))-1.; hull*=.30; hull=max(hull,abs(z)-1.02); float sh=max(abs(hull+.02)-.028,q.y-sheer); sh-=.010*step(.86,fract((q.y-sheer)*7.)); d=part(d,sh*.75,1,q.xzy); float gun=max(abs(hull+.015)-.050,abs(q.y-sheer)-.032); d=part(d,gun*.75,2,q.xzy); d=part(d,max(max(hull+.03,abs(q.y+.20)-.03),-9.)*.8,1,q.xzy); for(int i=-1;i<2;i++) if(i!=SKIP) d=part(d,max(hull+.02,max(abs(q.y-.02)-.030,abs(z-.45*float(i))-.115))*.8,2,q.yxz);'
+    oar = 'for(int i=-1;i<2;i+=2){ vec3 o=q-vec3(.50*float(i),.24,.02); o=rz(o,-float(i)*1.05); o=rx(o,.10); d=part(d,cyl(o-vec3(0,.05,0),.030,.62,.01),2,o); d=part(d,box(o-vec3(0,.78,0),vec3(.085,.22,.018),.015),2,o);} '
+    ch = ('vec3 c=q-vec3(0,%s,-.42); ' % ('.30' if raft else '.20')) + 'd=part(d,box(c,vec3(.30,.27,.25),.025),4,c.yxz); d=part(d,max(length(vec2(c.y-.22,c.z)*vec2(1.3,1.))-.25,max(abs(c.x)-.30,-c.y+.20))-.01,4,c.yxz); for(int i=-1;i<2;i+=2) d=part(d,max(max(abs(c.x-.22*float(i))-.030,abs(box2(c.zy-vec2(0,.02),vec2(.25,.29),.05))-.015),-9.),3,c); d=part(d,box(c-vec3(0,.17,.27),vec3(.045,.065,.03),.015),5,c);' if chest else ''
+    return f'float d=9.; vec3 q=ry(rx(p,.62),.85); q*=1.02; {g.replace("SKIP", "-1" if chest else "9")} {oar} {ch} return d;', matters({1: wd(k) if not raft else 'horn(l,n,mix(vec3(.55,.42,.10),vec3(.38,.40,.10),fbm(l*3.)))', 2: wd(k, f=.72), 3: IRON_ if not raft else 'cloth(l,n,vec3(.40,.28,.13))', 4: 'wood(l*1.3,n,vec3(.36,.19,.07))', 5: 'steel(l,n,vec3(.75,.60,.32),.3)'})
+
+# ---- doors. x from -.5 to .5, y from -1 to 1, the front looks to the viewer
+FRAME = 'float o=box(q,vec3(.5,1.,.095),.012); '
+def panel(x, y, w, h): return f'{{ vec3 e=q-vec3({x},{y},0); e.z=abs(e.z)-.095; float b=box2(e.xy,vec2({w},{h}),.01); o=ss(o,max(b,-e.z-.045),.03); o=min(o,max(b+.055,e.z*1.+.030+.45*max(b+.10,-.0)*0.)-.0); }} '
+def window(x, y, w, h): return f'o=ss(o,box2(q.xy-vec2({x},{y}),vec2({w},{h}),.01),.015); d=part(d,max(box2(q.xy-vec2({x},{y}),vec2({w},{h}),.0),abs(q.z)-.012),91,q); '
+def planks(k): return f'o=ss(o,max((.5-abs(fract((q.x+.5)*{k}.)-.5))/{k}.-.007,.078-abs(q.z)),.004); '
+def brace(ys, t=.055): return ''.join(f'd=part(d,box(q-vec3(0,{y},0),vec3(.47,{t},.125),.012),2,q.yxz); ' for y in ys)
+def straps(ys): return ''.join(f'd=part(d,box(q-vec3(-.10,{y},0),vec3(.40,.045,.112),.012),3,q); for(int i=0;i<4;i++) d=part(d,ball(vec3(q.x+.42-.20*float(i),q.y-({y}),abs(q.z)-.112),.022),3,q); ' for y in ys)
+KNOB = 'd=part(d,ball(vec3(q.x-.40,q.y+.06,abs(q.z)-.165),.050),4,q); d=part(d,cyl(rx(vec3(q.x-.40,q.y+.06,q.z),PI/2.),.030,.15,.01),4,q); d=part(d,box(vec3(q.x-.40,q.y+.06,abs(q.z)-.10),vec3(.045,.10,.012),.01),4,q);'
+RINGK = 'd=part(d,length(vec2(length(q.xy-vec2(.36,-.10))-.075,abs(q.z)-.135))-.018,4,q); d=part(d,ball(vec3(q.x-.36,q.y+.025,abs(q.z)-.12),.032),4,q);'
+DOORS = {
+ 'oak': lambda: window(-.19, .66, .145, .16) + window(.19, .66, .145, .16) + window(-.19, .28, .145, .16) + window(.19, .28, .145, .16) + panel(0, -.26, .34, .18) + panel(-.19, -.70, .145, .19) + panel(.19, -.70, .145, .19) + KNOB,
+ 'spruce': lambda: planks(5) + straps((.68, -.68)) + RINGK, 'birch': lambda: window(0, .48, .34, .36) + 'd=part(d,box(q-vec3(0,.48,0),vec3(.022,.36,.05),.005),2,q); d=part(d,box(q-vec3(0,.48,0),vec3(.34,.022,.05),.005),2,q.yxz); ' + panel(0, -.48, .34, .38) + KNOB,
+ 'jungle': lambda: ''.join(window(x, .62, .085, .22) for x in (-.27, 0, .27)) + panel(0, .12, .34, .17) + panel(0, -.55, .34, .30) + KNOB, 'acacia': lambda: ''.join(window(x, .44, .10, .40) for x in (-.25, 0, .25)) + ''.join(panel(x, -.50, .10, .36) for x in (-.25, 0, .25)) + KNOB,
+ 'dark_oak': lambda: panel(-.19, .62, .145, .27) + panel(.19, .62, .145, .27) + panel(-.19, .0, .145, .25) + panel(.19, .0, .145, .25) + panel(0, -.62, .34, .25) + RINGK, 'mangrove': lambda: planks(4) + 'float cx=length(q.xy-vec2(0,.52))-.22; o=ss(o,cx,.015); d=part(d,max(cx,abs(q.z)-.012),91,q); d=part(d,max(abs(cx-.02)-.035,abs(q.z)-.125),2,q); d=part(d,max(min(abs(q.x),abs(q.y-.52))-.020,max(cx,abs(q.z)-.05)),2,q); ' + brace((-.12, -.86)) + KNOB,
+ 'cherry': lambda: 'for(int i=0;i<4;i++){ float a=float(i)*PI/2.; vec2 e=q.xy-vec2(0,.52)-.15*vec2(cos(a),sin(a)); float f=length(e)-.125; o=ss(o,f,.015); d=part(d,max(f,abs(q.z)-.012),91,q);} ' + panel(-.19, -.42, .145, .44) + panel(.19, -.42, .145, .44) + KNOB, 'pale_oak': lambda: panel(0, .56, .33, .32) + panel(0, -.04, .33, .15) + panel(0, -.60, .33, .29) + window(0, .56, .16, .16) + RINGK,
+ 'poplar': lambda: ''.join(panel(0, y, .36, .085) for y in (.80, .56, .32, .08, -.16)) + panel(0, -.62, .36, .25) + KNOB, 'bamboo': lambda: 'float k=q.x*8.; float bz=sqrt(max(.25-pow(fract(k)-.5,2.),0.))/8.; o=max(max(abs(q.x)-.5,abs(q.y)-1.),abs(q.z)-.045-bz-.010*exp(-pow((fract(q.y*1.7+.37*floor(k))-.5)*14.,2.))); o*=.7; ' + brace((.72, 0, -.72), .05) + RINGK,
+ 'crimson': lambda: planks(4) + brace((.80, .10, -.80), .07) + window(0, .46, .16, .20) + RINGK, 'warped': lambda: 'float wv=.05*sin(q.y*5.); ' + 'o=ss(o,box2(q.xy-vec2(wv,.55),vec2(.17,.25),.12),.03); d=part(d,max(box2(q.xy-vec2(wv,.55),vec2(.17,.25),.12),abs(q.z)-.012),91,q); ' + panel(0, -.35, .32, .46) + KNOB,
+ 'iron': lambda: window(-.17, .55, .12, .14) + window(.17, .55, .12, .14) + 'for(int i=-1;i<2;i+=2) for(int j=0;j<7;j++) d=part(d,ball(vec3(q.x-.44*float(i),q.y+.9-.30*float(j),abs(q.z)-.097),.026),3,q); d=part(d,box(q,vec3(.47,.045,.115),.012),1,q); ' + panel(0, -.52, .33, .33) + KNOB, 'copper': lambda: window(0, .62, .26, .18) + panel(0, .10, .34, .20) + panel(0, -.56, .34, .32) + 'for(int i=-1;i<2;i+=2) for(int j=0;j<5;j++) d=part(d,ball(vec3(q.x-.44*float(i),q.y+.88-.44*float(j),abs(q.z)-.097),.030),3,q); ' + KNOB}
+COPPER = {'copper': 'steel(l,n,vec3(.93,.50,.33),.35)', 'exposed_copper': 'steel(l,n,mix(vec3(.70,.42,.32),vec3(.42,.50,.42),smoothstep(.42,.62,fbm(l*3.))),.8)', 'weathered_copper': 'patina(l,n,.55)', 'oxidized_copper': 'patina(l,n,.92)'}
+book.MORE += 'Mat patina(vec3 p,vec3 n,float k){ float a=smoothstep(1.-k-.12,1.-k+.16,fbm(p*4.)*1.05); Mat s=steel(p,n,vec3(.60,.38,.28),.8); if(a>.45){ s=stone(p,n,mix(vec3(.16,.42,.34),vec3(.30,.60,.50),fbm(p*7.))); } return s; }\n'
+def door_code(k):
+    kind = 'copper' if k.endswith('copper') else k
+    return FRAME + DOORS[kind]() + ' d=part(d,o*.85,1,q);'
+def door_mat(k):
+    if k == 'iron': return matters({1: 'steel(l,n,vec3(.58,.58,.59),.45)', 2: 'iron(l,n)', 3: 'steel(l,n,vec3(.40),.6)', 4: 'steel(l,n,vec3(.30),.5)'})
+    if k.endswith('copper'): return matters({1: COPPER[k], 2: COPPER[k], 3: COPPER[k].replace('.93,.50,.33', '.70,.36,.22'), 4: 'steel(l,n,vec3(.55,.36,.22),.6)'})
+    return matters({1: wd(k) if k != 'bamboo' else 'horn(l,n,mix(vec3(.60,.46,.12),vec3(.45,.36,.10),fbm(l*vec3(8.,1.5,8.))))', 2: wd(k, f=.75) if k != 'bamboo' else 'horn(l.yxz,n,vec3(.42,.32,.09))', 3: IRON_, 4: 'steel(l,n,vec3(.62,.48,.26),.5)' if k not in ('spruce', 'dark_oak', 'crimson') else IRON_})
+@thing(f'({W}|iron|copper|exposed_copper|weathered_copper|oxidized_copper)_door')
+def door(n): k = n[:-5]; return f'float d=9.; vec3 q=ry(p,.42)*1.08; {door_code(k)} return d;', door_mat(k)
+def nails(xy): return ''.join(f'd=part(d,ball(q-vec3({x},{y},.075),.030),3,q); ' for x, y in xy)
+@thing(f'({W})_sign')
+def sign(n):
+    k = wood_of(n); return 'float d=9.; vec3 q=ry(rx(p,.08),.35); for(int i=0;i<3;i++){ float y=.62-.34*float(i); vec3 e=q-vec3(.02*sin(float(i)*4.),y,0); d=part(d,box(e,vec3(.90-.03*float(i%2),.160,.065),.02)-.006*noise(q*6.),1,q.yxz);} d=part(d,box(q-vec3(0,-.20,-.10),vec3(.085,.76,.07),.02),2,q); ' + nails([(0, .62), (0, .28), (0, -.06)]) + 'd=part(d,cone(q,vec3(0,-.90,-.1),vec3(0,-1.,-.1),.09,.03),2,q); return d;', matters({1: wd(k), 2: wd(k, f=.7), 3: IRON_})
+@thing(f'({W})_hanging_sign')
+def hsign(n):
+    k = wood_of(n); return 'float d=9.; vec3 q=ry(rx(p,.05),.35); d=part(d,box(q-vec3(0,.84,0),vec3(.96,.085,.085),.025),2,q.yxz); for(int i=0;i<2;i++){ float y=-.10-.40*float(i); d=part(d,box(q-vec3(0,y,0),vec3(.84,.190,.060),.02)-.006*noise(q*6.),1,q.yxz);} for(int i=-1;i<2;i+=2){ for(int j=0;j<4;j++){ vec3 e=q-vec3(.60*float(i),.70-.165*float(j),0); if(j%2==0) e=e.zyx; float l=length(vec2(length(vec2(e.x,max(abs(e.y)-.060,0.)))-.052,e.z))-.020; d=part(d,l,3,q);} d=part(d,box(q-vec3(.72*float(i),-.30,0),vec3(.045,.38,.075),.012),3,q);} return d;', matters({1: wd(k), 2: wd(k, f=.7), 3: IRON_})
+LAMP = 'vec3 q=ry(rx(p,.20),.5); q.y+=.16; d=part(d,box(q-vec3(0,-.70,0),vec3(.50,.055,.50),.02),1,q); d=part(d,box(q-vec3(0,.42,0),vec3(.50,.055,.50),.02),1,q); for(int i=0;i<4;i++){ vec3 e=ry(q,float(i)*PI/2.); d=part(d,box(e-vec3(.44,-.14,.44),vec3(.040,.54,.040),.01),1,q); d=part(d,box(e-vec3(0,-.14,.44),vec3(.020,.54,.020),.006),1,q); d=part(d,max(max(abs(e.x)-.42,abs(e.y+.14)-.52),abs(e.z-.41)-.006),91,q);} float r=max(abs(q.x),abs(q.z)); d=part(d,max(r-.46*(1.-(q.y-.44)/.34),max(q.y-.62,.44-q.y))*.8,1,q); d=part(d,cyl(q-vec3(0,.68,0),.10,.07,.02),1,q); vec3 h=q-vec3(0,.92,0); d=part(d,length(vec2(length(h.xy*vec2(1.,.85))-.15,h.z))-.034,1,q); d=part(d,cyl(q-vec3(0,-.50,0),.13,.16,.02),2,q); float fy=clamp((q.y+.36)/.52,0.,1.); d=part(d,(length(q.xz)-.13*sqrt(fy+.05)*(1.-fy)*2.2)*.6+max(max(-.36-q.y,q.y-.16),0.),3,q);'
+@thing('(soul_|(exposed_|weathered_|oxidized_)?copper_)?lantern')
+def lantern(n):
+    k = n[:-8]; f = 'mix(vec3(9.,6.4,2.3),vec3(6.,2.2,.35),smoothstep(-.35,.1,l.y))' if not k else 'mix(vec3(2.6,8.,9.),vec3(.4,3.6,5.),smoothstep(-.35,.1,l.y))' if k == 'soul' else 'mix(vec3(3.5,8.5,4.),vec3(.6,4.,1.3),smoothstep(-.35,.1,l.y))'
+    return f'float d=9.; {LAMP} return d;', matters({1: COPPER[k] if k.endswith('copper') else 'steel(l,n,vec3(.13,.13,.14),.7)', 2: 'wax(l,n,vec3(.85,.78,.62))', 3: f'glowing(plain(vec3(0),.9,n),{f})'})
+@thing('(iron|(exposed_|weathered_|oxidized_)?copper)_chain')
+def chain(n): k = n[:-6]; return 'float d=9.; vec3 q=ry(rz(p,-.12),.5); for(int i=0;i<5;i++){ vec3 e=q-vec3(0,.80-.40*float(i),0); if(i%2==1) e=e.zyx; d=part(d,length(vec2(length(vec2(e.x,max(abs(e.y)-.13,0.)))-.145,e.z))-.055,1,e);} return d;', matters({1: COPPER[k] if k.endswith('copper') else 'steel(l,n,vec3(.26,.26,.28),.7)'})
+@thing('(soul_)?campfire')
+def camp(n):
+    a, b = ('vec3(8.,3.4,.6)', 'vec3(3.4,.55,.03)') if n[0] == 'c' else ('vec3(1.2,6.,7.)', 'vec3(.05,1.2,2.4)')
+    return 'float d=9.; vec3 q=ry(rx(p,.40),.62); q.y+=.42; for(int i=0;i<4;i++){ vec3 e=i<2?q:ry(q,PI/2.); float s=i%2==0?1.:-1.; vec3 o=e-vec3(.46*s,i<2?-.28:-.02,0); float lg=max(length(o.xy)-.155-.02*fbm3(o*vec3(9.,9.,2.)),abs(o.z)-.90); d=part(d,lg*.9,abs(o.z)>.89?2:1,o.xzy);} for(int i=0;i<11;i++){ float t=float(i)*.571; d=part(d,egg(ry(q-vec3(cos(t)*.86,-.36,sin(t)*.86),t),vec3(.13,.11,.17))-.04*(fbm3(q*8.)-.4),4,q);} for(int i=0;i<7;i++){ vec3 h=h33(vec3(i,4,6)); vec3 c=vec3((h.x-.5)*.62,-.1,(h.z-.5)*.62); float H=.75+.65*h.y-1.0*length(c.xz)*.6; vec3 e=q-c; e.x+=.09*sin(e.y*6.+float(i)*2.); e.z+=.06*cos(e.y*5.+float(i)); float t=clamp(e.y/H,0.,1.); d=part(d,(length(e.xz)-.25*sqrt(t+.06)*(1.-t)*1.5)*.55+max(max(-e.y,e.y-H),0.),3,vec3(e.x,t,e.z)); } return d;', matters({1: 'bark(l,n,vec3(.17,.095,.05))', 2: 'wood(l,n,vec3(.45,.28,.13))', 3: f'glowing(plain(vec3(0),.9,n),mix({a},{b},smoothstep(.15,.95,l.y)))', 4: 'stone(l,n,vec3(.26))'})
+@thing('bell')
+def bell(n): return 'float d=9.; vec3 q=ry(rx(p,.12),.5); float y=q.y+.10; float R=.30+.10*smoothstep(.4,-.2,y)+.34*exp(-(y+.75)*3.8); float s=max(length(q.xz)-R,abs(y+.12)-.64); s=su(s,egg(q-vec3(0,.38,0),vec3(.32,.22,.32)),.06); s=max(s,-max(length(q.xz)-R+.06,y-.3)); d=part(d,s*.7,1,q); d=part(d,ring(q-vec3(0,-.62,0),.60,.045),1,q); d=part(d,ring(q-vec3(0,-.20,0),.40,.022),1,q); d=part(d,ball(q-vec3(0,-.86,0),.13),2,q); d=part(d,length(vec2(length(q.xy-vec2(0,.68))-.13,q.z))-.045,1,q); return d;', matters({1: 'steel(l,n,vec3(1.,.66,.26),.3)', 2: 'steel(l,n,vec3(.35,.30,.22),.6)'})
+@thing('(glow_)?item_frame|painting')
+def frame(n):
+    m = {2: wd('birch', 'l', .8), 3: 'leather(l,n,vec3(.40,.24,.12))'}
+    if n[0] == 'g': m = {2: 'glowing(wood(l,n,vec3(.20,.42,.36)),vec3(.02,.13,.11))', 3: 'glowing(leather(l,n,vec3(.75,.62,.30)),vec3(.18,.13,.04))'}
+    if n == 'painting': m = {2: 'steel(l,n,vec3(.85,.58,.22),.4)', 3: 'canvas(l,n)'}
+    return 'float d=9.; vec3 q=ry(rx(p,.06),.32); vec2 k=abs(q.xy); float s=max(k.x,k.y); float diag=k.x>k.y?1.:0.; float f=max(abs(s-.76)-.135,abs(q.z)-.10-.05*cos((s-.76)*16.))-.01; f=max(f,-(abs(k.x-k.y)-.004)); d=part(d,f*.8,2,k.x>k.y?q:q.yxz); d=part(d,box(q-vec3(0,0,-.02),vec3(.64,.64,.03),.005),3,q); return d;', matters(m).replace('Mat matter', 'Mat canvas(vec3 p,vec3 n){ vec2 q=p.xy/.64; vec3 b=vec3(q*3.,1.); float w=fbm(b*1.3); float hill=.05+.25*fbm(vec3(q.x*2.2,2.,3.)); float far=.22+.22*fbm(vec3(q.x*3.+8.,2.,3.)); vec3 c=mix(vec3(.80,.55,.30),vec3(.16,.32,.58),smoothstep(.1,1.,q.y+.3*w)); c=mix(c,vec3(.90,.84,.74),smoothstep(.50,.66,fbm(vec3(q.x*2.,q.y*5.,4.)))*step(.25,q.y)); c=mix(c,vec3(.20,.26,.36),step(q.y,far)); c=mix(c,mix(vec3(.10,.19,.05),vec3(.30,.34,.09),w),step(q.y,hill-.15)); c=mix(c,vec3(.95,.72,.30),smoothstep(.12,.09,length(q-vec2(.35,.42)))); float br=noise(vec3(q.x*22.+q.y*9.,q.y*46.,1.)); Mat r=plain(c*(.75+.45*br),.45,rough3(n,p*vec3(1.,2.5,1.),22.,.22)); r.coat=.7; return r; }\nMat matter')
+@thing('armor_stand')
+def stand(n): return 'float d=9.; vec3 q=ry(rx(p,.16),.45); q.y+=.02; d=part(d,box(q-vec3(0,-.88,0),vec3(.46,.05,.46),.03)-.004*noise(q*9.),2,q); for(int i=-1;i<2;i+=2){ d=part(d,box(q-vec3(.12*float(i),-.42,0),vec3(.045,.42,.045),.015),1,q); d=part(d,box(q-vec3(.18*float(i),.22,0),vec3(.045,.30,.045),.015),1,q);} d=part(d,box(q-vec3(0,.0,0),vec3(.24,.045,.05),.015),1,q.yxz); d=part(d,box(q-vec3(0,.50,0),vec3(.52,.055,.055),.02),1,q.yxz); d=part(d,cyl(q-vec3(0,.74,0),.055,.22,.02),1,q); d=part(d,egg(q-vec3(0,.90,0),vec3(.095,.12,.095)),1,q); return d;', matters({1: wd('oak'), 2: 'stone(l,n,vec3(.34))'})
+@thing('end_crystal')
+def ecrystal(n): return 'float d=9.; vec3 q=ry(rx(p,.30),.5); vec3 b=q-vec3(0,-.80,0); d=part(d,box(b,vec3(.62,.12,.62),.03)-.01*noise(q*9.),2,q); vec3 c=q-vec3(0,.14,0); vec3 e=rx(ry(c,.6),.75); vec3 k=abs(e); float cg=max(max(k.x,k.y),k.z)-.52; float edges=max(cg,-(min(min(max(k.x,k.y),max(k.y,k.z)),max(k.x,k.z))-.47)); d=part(d,edges,1,e); d=part(d,max(max(max(k.x,k.y),k.z)-.505,-(max(max(k.x,k.y),k.z)-.49)),91,e); vec3 f=rx(ry(c,1.5),.4); d=part(d,box(f,vec3(.25),.02),3,f); return d;', matters({1: 'gem(vec3(.80,.85,.90),n,.6)', 2: 'stone(l,n,vec3(.12))', 3: 'glowing(gem(vec3(.80,.25,.75),n,0.),vec3(1.1,.18,.95))'})
+@thing('comparator|repeater')
+def redstone(n):
+    t = 'd=part(d,cyl(q-vec3(%s,.10,%s),.055,.20,.01),2,q.xyz); d=part(d,box(q-vec3(%s,.32,%s),vec3(.075,.085,.075),.02),3,q);'
+    at = [(-.38, .40), (.38, .40), (0, -.48)] if n[0] == 'c' else [(0, -.48), (0, .22)]
+    return 'float d=9.; vec3 q=ry(rx(p,.72),.55); d=part(d,box(q-vec3(0,-.16,0),vec3(.82,.10,.82),.02)-.004*noise(q*9.),1,q); d=part(d,max(max(abs(q.x)-.045-.02*noise(q*14.),abs(q.z)-.66),abs(q.y+.05)-.03),4,q); d=part(d,max(max(abs(q.z-.40)-.045-.02*noise(q*14.),abs(q.x)-.40),abs(q.y+.05)-.03),4,q); ' + ''.join(t % (f'{x}', f'{z}', f'{x}', f'{z}') for x, z in at) + ' return d;', matters({1: 'stone(l,n,vec3(.42))', 2: 'wood(l*1.3,n,vec3(.34,.20,.09))', 3: 'glowing(plain(vec3(.6,.02,.01),.5,n),vec3(1.7,.05,.02))', 4: 'glowing(powder(l,n,vec3(.45,.01,.005)),vec3(.12,.0,.0))'})

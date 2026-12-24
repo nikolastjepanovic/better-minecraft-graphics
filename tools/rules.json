@@ -1,0 +1,1581 @@
+[
+[
+".",
+{
+"gray": 0.9
+}
+],
+[
+"^(beacon|end_portal|enchantment|experience|fishing|projectiles/wind|breeze/breeze_wind|guardian/guardian_beam|end_crystal/end_crystal_beam|conduit/(wind|break)|enderdragon/dragon_(fireball|exploding)|illager/evoker_fangs$|player/|creeper/creeper_armor|wither/wither_armor|.*(_pulsating|biolum|_heart|_glow|tendrils)|enchant|sheep/|banner/|shield/|llama/llama_spit|iron_golem/iron_golem_crack)",
+{
+"skip": 1
+}
+],
+[
+"(pig/pig_(cold|warm|temperate)|cow/cow_(cold|warm|temperate)|chicken/chicken_(cold|warm|temperate)|wolf/wolf)$",
+{
+"skip": 1
+}
+],
+[
+"^(cow|pig)/",
+{
+"mat": "hide",
+"quad": 1
+}
+],
+[
+"mooshroom",
+{
+"mat": "hide",
+"quad": 1
+}
+],
+[
+"^chicken/",
+{
+"mat": "feathers"
+}
+],
+[
+"^wolf/",
+{
+"mat": "long",
+"quad": 1,
+"gray": 0.75
+}
+],
+[
+"^fox/",
+{
+"mat": "fox",
+"quad": 1,
+"gray": 0.85
+}
+],
+[
+"^cat/",
+{
+"mat": "cat",
+"quad": 1,
+"gray": 0.85,
+"clean": 0.1
+}
+],
+[
+"^rabbit/",
+{
+"mat": "rabbit",
+"quad": 1,
+"scale": 0.8
+}
+],
+[
+"^goat/",
+{
+"mat": "goat",
+"quad": 1,
+"parts": {
+"horn": "bone"
+}
+}
+],
+[
+"polarbear",
+{
+"mat": "white",
+"quad": 1
+}
+],
+[
+"^panda/",
+{
+"mat": "long",
+"quad": 1,
+"gray": 0.6
+}
+],
+[
+"^horse/",
+{
+"mat": "horse",
+"quad": 1,
+"power": 1.0
+}
+],
+[
+"horse_skeleton",
+{
+"mat": "bone"
+}
+],
+[
+"horse_zombie",
+{
+"mat": "hidebare"
+}
+],
+[
+"^llama/",
+{
+"mat": "wool",
+"quad": 1
+}
+],
+[
+"^camel/",
+{
+"mat": "short",
+"quad": 1
+}
+],
+[
+"hoglin",
+{
+"mat": "long",
+"quad": 1,
+"parts": {
+"horn": "bone"
+}
+}
+],
+[
+"ravager",
+{
+"mat": "hidebare",
+"quad": 1,
+"parts": {
+"horn": "bone"
+}
+}
+],
+[
+"sniff",
+{
+"mat": "long",
+"quad": 1,
+"parts": {
+"head|beak|nose": "hidebare"
+}
+}
+],
+[
+"armadillo",
+{
+"mat": "hidebare",
+"quad": 1
+}
+],
+[
+"^bat/",
+{
+"mat": "short",
+"parts": {
+"wing": "hidebare"
+}
+}
+],
+[
+"^bee/",
+{
+"mat": "fox",
+"scale": 1.2,
+"parts": {
+"wing|leg|antenna|stinger": "plain"
+},
+"gray": 0.85
+}
+],
+[
+"spider",
+{
+"mat": "long",
+"scale": 1.4,
+"clean": 0.1
+}
+],
+[
+"^parrot/",
+{
+"mat": "feathers",
+"scale": 1.6,
+"gray": 0.92
+}
+],
+[
+"phantom",
+{
+"mat": "hidebare"
+}
+],
+[
+"^fish/|silverfish|endermite|guardian|salmon|cod",
+{
+"mat": "scales",
+"scale": 1.0
+}
+],
+[
+"fish/tropical",
+{
+"scale": 1.5
+}
+],
+[
+"dolphin",
+{
+"mat": "skin",
+"clean": 0.2
+}
+],
+[
+"^squid/",
+{
+"mat": "jelly",
+"power": 0.6
+}
+],
+[
+"axolotl|frog|tadpole",
+{
+"mat": "jelly",
+"scale": 1.5
+}
+],
+[
+"turtle",
+{
+"mat": "hidebare",
+"scale": 1.4
+}
+],
+[
+"nautilus",
+{
+"mat": "plaster"
+}
+],
+[
+"^(villager|illager|witch|wandering)|zombie_villager",
+{
+"mat": "coarse",
+"near": 0.17,
+"clean": 0.14,
+"skinmat": "skin",
+"parts": {}
+}
+],
+[
+"^zombie/|piglin",
+{
+"mat": "cloth",
+"near": 0.17,
+"skinmat": "skin",
+"clean": 0.18
+}
+],
+[
+"piglin",
+{
+"mat": "leather"
+}
+],
+[
+"^skeleton/",
+{
+"mat": "bone",
+"clean": 0.12
+}
+],
+[
+"_overlay|outer_layer",
+{
+"mat": "coarse"
+}
+],
+[
+"wither",
+{
+"mat": "bone",
+"scale": 1.0
+}
+],
+[
+"iron_golem",
+{
+"mat": "rust",
+"clean": 0.14,
+"power": 0.8
+}
+],
+[
+"copper_golem",
+{
+"mat": "rust",
+"power": 0.7
+}
+],
+[
+"snow_golem",
+{
+"mat": "plaster"
+}
+],
+[
+"creeper/creeper$",
+{
+"mat": "moss",
+"clean": 0.45,
+"power": 0.75,
+"gray": 0.75,
+"colors": 5
+}
+],
+[
+"enderman",
+{
+"mat": "hidebare"
+}
+],
+[
+"blaze",
+{
+"mat": "rust"
+}
+],
+[
+"breeze",
+{
+"mat": "plain"
+}
+],
+[
+"ghast",
+{
+"mat": "hidebare",
+"power": 0.7,
+"scale": 0.7,
+"clean": 0.07
+}
+],
+[
+"^slime/",
+{
+"mat": "jelly",
+"clean": 0.3
+}
+],
+[
+"magmacube",
+{
+"mat": "rock"
+}
+],
+[
+"sulfur",
+{
+"mat": "rock"
+}
+],
+[
+"strider",
+{
+"mat": "hidebare"
+}
+],
+[
+"warden",
+{
+"mat": "hidebare"
+}
+],
+[
+"creaking",
+{
+"mat": "bark"
+}
+],
+[
+"^shulker/",
+{
+"mat": "plaster",
+"k": 8
+}
+],
+[
+"enderdragon/dragon$",
+{
+"mat": "scales",
+"k": 8,
+"clean": 0.1
+}
+],
+[
+"vex|allay",
+{
+"mat": "plain",
+"clean": 0.1
+}
+],
+[
+"^(boat|chest_boat|chest|bed|signs|decorated_pot|bell|book|conduit|cushion|armorstand|minecart|lead_knot|trident|projectiles|end_crystal|equipment|shield)",
+{
+"flat": 1,
+"edge": 0.05
+}
+],
+[
+"boat|signs|^chest/|armorstand",
+{
+"mat": "plank"
+}
+],
+[
+"^chest/|^signs/|^bed/|decorated_pot",
+{
+"k": 8
+}
+],
+[
+"^bed/|cushion",
+{
+"mat": "cloth",
+"clean": 0.08
+}
+],
+[
+"decorated_pot|bell|conduit",
+{
+"mat": "plaster"
+}
+],
+[
+"minecart|trident|copper",
+{
+"mat": "iron"
+}
+],
+[
+"^equipment",
+{
+"mat": "iron",
+"edge": 0.1
+}
+],
+[
+"equipment.*(leather|saddle)|book|lead_knot",
+{
+"mat": "leather"
+}
+],
+[
+"equipment.*(carpet|harness|decor|trader|llama_body)",
+{
+"mat": "coarse"
+}
+],
+[
+"_baby|baby/",
+{
+"clean": 0.12
+}
+],
+[
+"^wolf/(?!wolf$).*(?<!baby)$",
+{
+"like": "wolf/wolf"
+}
+],
+[
+"mooshroom_(red|brown)$",
+{
+"like": "cow/cow_temperate"
+}
+],
+[
+"^creeper/creeper$",
+{
+"mat": "moss",
+"power": 0.42,
+"scale": 1.6,
+"clean": 0.3,
+"colors": 6,
+"holes": [
+{
+"under": 0.22
+}
+],
+"rot": [
+0.05,
+0.12,
+0.02
+]
+}
+],
+[
+"^zombie/(zombie|husk|drowned|frostbite)$|giant",
+{
+"skinat": [
+[
+10,
+10
+],
+[
+13,
+14
+],
+[
+9,
+14
+]
+],
+"near": 0.2,
+"folds": 1.0,
+"dirt": 1.0,
+"rot": [
+0.3,
+0.12,
+0.1
+],
+"skinmat": "hidebare",
+"gray": 0.8
+}
+],
+[
+"^zombie/zombie$",
+{
+"eyes": [
+{
+"at": [
+[
+2,
+4.6
+],
+[
+6,
+4.6
+]
+],
+"r": 0.85,
+"iris": [
+0.52,
+0.5,
+0.34
+],
+"white": [
+0.72,
+0.62,
+0.44
+],
+"open_": 0.62,
+"lid": 0.1
+}
+]
+}
+],
+[
+"^zombie/husk$",
+{
+"eyes": [
+{
+"at": [
+[
+2,
+4.6
+],
+[
+6,
+4.6
+]
+],
+"r": 0.85,
+"iris": [
+0.2,
+0.14,
+0.08
+],
+"white": [
+0.55,
+0.45,
+0.3
+],
+"open_": 0.55,
+"lid": 0.1
+}
+]
+}
+],
+[
+"^skeleton/(skeleton|stray|bogged|parched|wither_skeleton)$",
+{
+"holes": [
+{
+"under": 0.36,
+"rows": [
+3,
+8
+]
+}
+],
+"dirt": 0.5,
+"folds": 0,
+"gray": 0.8
+}
+],
+[
+"wither_skeleton",
+{
+"holes": [
+{
+"under": 0.1,
+"rows": [
+3,
+8
+],
+"color": [
+0.01,
+0.01,
+0.01
+]
+}
+]
+}
+],
+[
+"bogged|parched",
+{
+"holes": []
+}
+],
+[
+"^bear/polarbear$",
+{
+"eyes": [
+{
+"at": [
+[
+1.6,
+3.5
+],
+[
+5.4,
+3.5
+]
+],
+"r": 0.5,
+"iris": [
+0.1,
+0.06,
+0.04
+],
+"white": [
+0.1,
+0.08,
+0.06
+],
+"pupil": "big"
+}
+]
+}
+],
+[
+"^panda/panda(?!.*baby)",
+{
+"photo": [
+{
+"img": "panda3",
+"from": [
+[
+813,
+813
+],
+[
+1472,
+801
+],
+[
+1160,
+1549
+]
+],
+"to": [
+[
+2.5,
+4.4
+],
+[
+10.5,
+4.4
+],
+[
+6.5,
+8.8
+]
+],
+"gamma": 0.8,
+"mul": [
+1.02,
+1.08,
+1.18
+],
+"soft": 0.5
+}
+]
+}
+],
+[
+"^fox/fox$",
+{
+"photo": [
+{
+"img": "fox5",
+"from": [
+[
+1120,
+794
+],
+[
+1250,
+786
+],
+[
+1185,
+894
+]
+],
+"to": [
+[
+2.0,
+3.0
+],
+[
+6.0,
+3.0
+],
+[
+4,
+6.0
+]
+],
+"soft": 0.5
+}
+]
+}
+],
+[
+"^(villager/|illager/|witch|wandering|zombie_villager/)",
+{
+"folds": 1.0,
+"dirt": 0.5
+}
+],
+[
+"^piglin/",
+{
+"folds": 0.6,
+"dirt": 0.4
+}
+],
+[
+"zombie_villager",
+{
+"dirt": 1.0,
+"rot": [
+0.25,
+0.1,
+0.1
+]
+}
+],
+[
+"^zombie/(zombie|husk|drowned|frostbite)$|giant",
+{
+"skinmat": "skin",
+"clean": 0.11,
+"rot": [
+0.34,
+0.14,
+0.12
+]
+}
+],
+[
+"^zombie/husk$",
+{
+"skinmat": "hidebare"
+}
+],
+[
+"^(villager/villager|villager/baby/baby|zombie_villager/zombie_villager|zombie_villager/baby/baby)",
+{
+"mat": "skin",
+"folds": 0.25,
+"skinhead": 1,
+"clean": 0.1
+}
+],
+[
+"^(villager/|zombie_villager/).*(type|profession|baby/(desert|jungle|plains|savanna|snow|swamp|taiga))",
+{
+"mat": "coarse"
+}
+],
+[
+"^(illager/(pillager|vindicator|evoker|illusioner)|witch|wandering)",
+{
+"skinhead": 1,
+"near": 0.15,
+"clean": 0.1
+}
+],
+[
+"villager/villager$",
+{
+"eyes": [
+{
+"at": [
+[
+2.5,
+6.4
+],
+[
+5.5,
+6.4
+]
+],
+"r": 0.92,
+"iris": [
+0.16,
+0.36,
+0.12
+],
+"open_": 0.62,
+"lid": 0.35
+}
+]
+}
+],
+[
+"illager/(pillager|vindicator|evoker)$",
+{
+"eyes": [
+{
+"at": [
+[
+1.9,
+6.5
+],
+[
+6.1,
+6.5
+]
+],
+"r": 0.8,
+"iris": [
+0.3,
+0.34,
+0.38
+],
+"open_": 0.6,
+"lid": 0.2
+}
+]
+}
+],
+[
+"^wandering",
+{
+"eyes": [
+{
+"at": [
+[
+2.5,
+6.4
+],
+[
+5.5,
+6.4
+]
+],
+"r": 0.92,
+"iris": [
+0.15,
+0.25,
+0.45
+],
+"open_": 0.62,
+"lid": 0.35
+}
+]
+}
+],
+[
+"^witch",
+{
+"eyes": [
+{
+"at": [
+[
+2.0,
+5.5
+],
+[
+6.0,
+5.5
+]
+],
+"r": 0.8,
+"iris": [
+0.4,
+0.14,
+0.42
+],
+"open_": 0.6,
+"lid": 0.2
+}
+]
+}
+],
+[
+"^piglin/",
+{
+"mat": "hidebare",
+"skinhead": 1,
+"near": 0.2,
+"skinmat": "skin",
+"clean": 0.1,
+"power": 0.8
+}
+],
+[
+"piglin/(piglin|piglin_brute)$",
+{
+"eyes": [
+{
+"at": [
+[
+2.2,
+3.5
+],
+[
+7.8,
+3.5
+]
+],
+"r": 0.66,
+"iris": [
+0.34,
+0.18,
+0.06
+],
+"open_": 0.7,
+"lid": 0.2
+}
+]
+}
+],
+[
+"^panda/",
+{
+"mat": "white",
+"mul": [
+1.0,
+0.975,
+0.93
+],
+"bend": 2.0
+}
+],
+[
+"^panda/panda(?!.*baby)",
+{
+"photo": [
+{
+"img": "panda3",
+"from": [
+[
+813,
+813
+],
+[
+1472,
+801
+],
+[
+1160,
+1549
+]
+],
+"to": [
+[
+2.3,
+4.4
+],
+[
+10.7,
+4.4
+],
+[
+6.5,
+8.8
+]
+],
+"gamma": 0.95,
+"mul": [
+1.02,
+1.1,
+1.28
+],
+"soft": 1.0
+}
+]
+}
+],
+[
+"^fox/(fox|fox_baby|fox_sleep|fox_sleep_baby)$",
+{
+"gray": 0.62,
+"mul": [
+0.98,
+0.96,
+1.0
+]
+}
+],
+[
+"^fox/fox$",
+{
+"photo": [
+{
+"img": "fox5",
+"from": [
+[
+1120,
+794
+],
+[
+1250,
+786
+],
+[
+1185,
+894
+]
+],
+"to": [
+[
+2.0,
+3.0
+],
+[
+6.0,
+3.0
+],
+[
+4,
+6.0
+]
+],
+"soft": 0.9,
+"mul": [
+1.06,
+0.84,
+0.56
+]
+}
+]
+}
+],
+[
+"spider",
+{
+"mat": "fox",
+"scale": 1.5,
+"power": 1.1,
+"eyes": [
+{
+"at": [
+[
+2.9,
+4.4
+],
+[
+5.1,
+4.4
+]
+],
+"r": 0.8,
+"iris": [
+0.3,
+0.02,
+0.02
+],
+"white": [
+0.25,
+0.02,
+0.02
+],
+"pupil": "big",
+"open_": 1,
+"lid": 0.25
+},
+{
+"at": [
+[
+1.1,
+3.6
+],
+[
+6.9,
+3.6
+]
+],
+"r": 0.5,
+"iris": [
+0.3,
+0.02,
+0.02
+],
+"white": [
+0.25,
+0.02,
+0.02
+],
+"pupil": "big",
+"open_": 1,
+"lid": 0.25
+},
+{
+"at": [
+[
+3,
+2.6
+],
+[
+5,
+2.6
+]
+],
+"r": 0.45,
+"iris": [
+0.3,
+0.02,
+0.02
+],
+"white": [
+0.25,
+0.02,
+0.02
+],
+"pupil": "big",
+"open_": 1,
+"lid": 0.25
+}
+]
+}
+],
+[
+"_eyes$",
+{
+"mat": "plain",
+"eyes": [],
+"holes": [],
+"photo": []
+}
+],
+[
+"^cat/",
+{
+"mat": "fox",
+"scale": 1.5,
+"power": 0.8
+}
+],
+[
+"^cat/(?!.*(baby|collar))",
+{
+"eyes": [
+{
+"at": [
+[
+1.05,
+1.5
+],
+[
+3.95,
+1.5
+]
+],
+"r": 0.6,
+"iris": [
+0.58,
+0.56,
+0.18
+],
+"white": [
+0.5,
+0.5,
+0.2
+],
+"pupil": "slit",
+"open_": 0.85,
+"lid": 0.2
+}
+]
+}
+],
+[
+"^rabbit/",
+{
+"mat": "fox",
+"scale": 1.7,
+"power": 0.8
+}
+],
+[
+"^rabbit/(?!.*baby)",
+{
+"eyes": [
+{
+"at": [
+[
+1.45,
+1.7
+],
+[
+3.55,
+1.7
+]
+],
+"r": 0.55,
+"iris": [
+0.16,
+0.09,
+0.05
+],
+"white": [
+0.1,
+0.07,
+0.05
+],
+"pupil": "big",
+"open_": 0.95,
+"lid": 0.4
+}
+]
+}
+],
+[
+"^rabbit/(rabbit_white|rabbit_caerbannog)$",
+{
+"eyes": [
+{
+"at": [
+[
+1.45,
+1.7
+],
+[
+3.55,
+1.7
+]
+],
+"r": 0.55,
+"iris": [
+0.62,
+0.12,
+0.12
+],
+"white": [
+0.5,
+0.12,
+0.12
+],
+"pupil": "round",
+"open_": 0.95,
+"lid": 0.5
+}
+]
+}
+],
+[
+"^parrot/",
+{
+"scale": 3.0
+}
+],
+[
+"hoglin",
+{
+"mat": "short",
+"power": 0.8
+}
+],
+[
+"^bee/",
+{
+"power": 0.7
+}
+],
+[
+"^fish/|silverfish|endermite|guardian",
+{
+"scale": 2.0
+}
+],
+[
+"^squid/(squid|glow_squid)$",
+{
+"eyes": [
+{
+"at": [
+[
+2.9,
+7
+],
+[
+9.1,
+7
+]
+],
+"r": 1.25,
+"iris": [
+0.55,
+0.42,
+0.16
+],
+"white": [
+0.2,
+0.2,
+0.2
+],
+"pupil": "flat",
+"lid": 0.3
+}
+]
+}
+],
+[
+"turtle",
+{
+"gray": 0.55
+}
+],
+[
+"ravager",
+{
+"folds": 0
+}
+],
+[
+"^equipment/humanoid/",
+{
+"layer": "armor"
+}
+],
+[
+"^equipment/humanoid_leggings/",
+{
+"layer": "armor_legs"
+}
+],
+[
+"^equipment/humanoid_baby/",
+{
+"layer": "armor_baby"
+}
+],
+[
+"^zombie/zombie(_baby)?$|giant",
+{
+"gray": 0.58,
+"mul": [
+0.95,
+0.92,
+0.88
+]
+}
+],
+[
+"^chest/",
+{
+"gray": 0.72
+}
+],
+[
+"zombie_villager/zombie_villager$",
+{
+"eyes": [
+{
+"at": [
+[
+2.5,
+6.4
+],
+[
+5.5,
+6.4
+]
+],
+"r": 0.92,
+"iris": [
+0.45,
+0.1,
+0.08
+],
+"white": [
+0.7,
+0.6,
+0.42
+],
+"open_": 0.62,
+"lid": 0.2
+}
+]
+}
+],
+[
+"^rabbit/(?!.*baby)",
+{
+"clean": 0.13,
+"eyes": [
+{
+"at": [
+[
+1.45,
+2.0
+],
+[
+3.55,
+2.0
+]
+],
+"r": 0.72,
+"iris": [
+0.16,
+0.09,
+0.05
+],
+"white": [
+0.1,
+0.07,
+0.05
+],
+"pupil": "big",
+"open_": 1.0,
+"lid": 0.4
+}
+]
+}
+],
+[
+"^rabbit/(rabbit_white|rabbit_caerbannog)$",
+{
+"power": 0.45,
+"eyes": [
+{
+"at": [
+[
+1.45,
+2.0
+],
+[
+3.55,
+2.0
+]
+],
+"r": 0.72,
+"iris": [
+0.62,
+0.12,
+0.12
+],
+"white": [
+0.5,
+0.12,
+0.12
+],
+"pupil": "round",
+"open_": 1.0,
+"lid": 0.5
+}
+]
+}
+],
+[
+"(cat_white|fox_snow)",
+{
+"power": 0.45
+}
+],
+[
+"^panda/panda(?!.*baby)",
+{
+"photo": [
+{
+"img": "panda3",
+"from": [
+[
+813,
+813
+],
+[
+1472,
+801
+],
+[
+1160,
+1549
+]
+],
+"to": [
+[
+2.5,
+4.4
+],
+[
+10.5,
+4.4
+],
+[
+6.5,
+8.8
+]
+],
+"gamma": 0.95,
+"mul": [
+1.02,
+1.1,
+1.28
+],
+"soft": 1.6,
+"under": [
+0.8,
+0.78,
+0.73
+]
+}
+]
+}
+],
+[
+"^horse/",
+{
+"scale": 2.0,
+"power": 0.75
+}
+],
+[
+"^llama/",
+{
+"scale": 1.7
+}
+],
+[
+"^rabbit/",
+{
+"scale": 2.5,
+"power": 0.75
+}
+]
+]

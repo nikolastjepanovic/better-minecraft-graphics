@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "better-minecraft-graphics",
+  "version": "${version}",
+  "name": "Better Minecraft Graphics",
+  "description": "Real sun shadows, light and materials, built directly on the renderer of the game.",
+  "license": "MIT",
+  "environment": "client",
+  "accessWidener": "bmg.accesswidener",
+  "mixins": ["better-minecraft-graphics.mixins.json"],
+  "depends": { "minecraft": ">=26.4" },
+  "breaks": { "iris": "*", "sodium": "*" }
+}

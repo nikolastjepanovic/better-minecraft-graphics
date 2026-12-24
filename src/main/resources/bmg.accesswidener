@@ -1,0 +1,6 @@
+accessWidener v2 official
+accessible class net/minecraft/client/renderer/chunk/SectionRenderDispatcher$SectionUberBuffers
+accessible field net/minecraft/client/renderer/chunk/SectionRenderDispatcher chunkUberBuffers Ljava/util/Map;
+accessible field net/minecraft/client/renderer/texture/TextureAtlas sprites Ljava/util/List;
+accessible method net/minecraft/client/renderer/SectionOcclusionGraph$Node hasSourceDirections ()Z
+accessible method net/minecraft/client/renderer/SectionOcclusionGraph$Node hasDirection (Lnet/minecraft/core/Direction;)Z

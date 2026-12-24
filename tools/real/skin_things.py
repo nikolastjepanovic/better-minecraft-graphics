@@ -1,0 +1,85 @@
+"""Chests, boats, shields, armor and other things that are drawn like creatures."""
+from skins import *
+from book import matters, DYE, WOODS, v3
+OX = {'': ('vec3(.47,.175,.080)', .45), 'exposed': ('vec3(.34,.175,.110)', .6), 'weathered': ('vec3(.15,.27,.20)', .8), 'oxidized': ('vec3(.075,.29,.22)', .85)}
+def lidless(up): return 'float hollow=box(p-vec3(0,%s.30,0),vec3(S.x-.20,S.y+.10,S.z-.20),.02); ' % ('' if up else '-')
+def chest_code(up, straps=True):
+    c = lidless(up) + 'float s=box(p,S,.03); float g=mod(p.y+S.y,.625)-.3125; s=ss(s,.3125-abs(g)-.012,.02); s+=.004*noise(p*vec3(3.,30.,3.)); d=part(d,max(s,-hollow),1,p); d=part(d,max(box(p,S-.02,.02),-hollow),3,p); vec3 a=abs(p); '
+    if straps: c += 'float b=max(abs(a.x-S.x*.62)-.13,box(p,S+vec3(.028),.03)); float e=max(min(S.y-.13-p.y%s,9.),box(p,S+vec3(.022),.03)); d=part(d,max(min(b,e),-min(box(p,S-.05,.02),hollow)),2,p); vec3 r=vec3(a.x-S.x*.62,mod(p.y+S.y-.20,.42)-.21,mod(p.z+.21,.42)-.21); float rv=min(max(length(r.xy)-.05,a.z-S.z-.055),max(length(r.xz)-.05,a.y-S.y-.055)); d=part(d,max(rv,-min(box(p,S-.05,.02),hollow)),4,p); ' % ('' if up else '*-1.')
+    return c
+LOCK = 'float s=box(p,S*vec3(.96,.92,.95),.07); s=ss(s,max(min(length(p.xy-vec2(0,.02))-.075,box2(p.xy+vec2(0,.12),vec2(.030,.13),.01)),-9.),.02); d=part(d,s,5,p); d=part(d,box(p-vec3(0,0,-.05),S*vec3(.7,.7,.7),.01),3,p);'
+@skin('chest/.*', ['chest#main'], up=True, round=0, deep=6.)
+def chest(n):
+    k = n.split('/')[1]; o = dict(base='spruce_planks'); half = next((h for h in ('left', 'right') if k.endswith('_' + h)), None); m = {3: 'photo_(p,n,.25,vec3(.22),.8)', 4: 'steel(p,n,vec3(.42,.40,.38),.5)', 5: 'steel(p,n,vec3(.62,.55,.38),.5)', 2: 'steel(p,n,mix(vec3(.24,.23,.23),vec3(.22,.12,.07),.7*smoothstep(.55,.7,fbm(p*3.))),.8)', 1: 'photo_(p,n,.25,vec3(1.25,1.05,.85)*(.75+.4*fbm(p*1.7)),.6)'}
+    if half: o['layer'] = [f'double_chest_{half}#main']
+    if 'trapped' in k: m[5] = 'steel(p,n,vec3(.55,.09,.06),.5)'
+    if 'christmas' in k: m[1] = 'plain(mix(vec3(.50,.02,.02),vec3(.36,.012,.014),fbm(p*3.))*(.9+.15*sin((p.x+p.y+p.z)*9.)),.35,n)'; m[2] = 'gold(p,n)'; m[4] = 'gold(p,n)'; m[5] = 'gold(p,n)'
+    if 'ender' in k: o['base'] = 'obsidian'; m[1] = 'glowing(photo_(p,n,.25,vec3(.75,.95,1.05),.25),vec3(.01,.10,.08)*smoothstep(.62,.72,noise(p*7.)))'; m[2] = 'steel(p,n,vec3(.035,.10,.10),.5)'; m[4] = 'glowing(gem(vec3(.1,.7,.5),n,.3),vec3(.02,.30,.20))'; m[5] = 'glowing(gem(vec3(.2,.8,.5),n,.3),vec3(.10,.65,.40)*smoothstep(.20,.05,abs(length(p.xy)-.16)))'
+    if 'copper' in k: c, w = OX[next((x for x in ('exposed', 'weathered', 'oxidized') if x in k), '')]; m[1] = f'steel(p,n,{c}*(.7+.5*fbm(p*3.)),{w})'; m[2] = f'steel(p,n,{c}*.62,{w})'; m[4] = f'steel(p,n,{c}*1.2,{w})'; m[5] = f'steel(p,n,{c}*.8,{w})'
+    return {'/bottom': chest_code(True), '/lid': chest_code(False), '/lock': LOCK}, matters(m), o
+@skin('shulker/shulker.*', 'shulker#main', round=0, deep=.45)
+def shulker(n):
+    k = n.split('/')[1][8:]; c = v3(DYE.get(k, (.36, .20, .36)) if k else (.36, .20, .36)); w = 'float edge=6.+1.5*cos(p.x*3.14159)*cos(p.z*3.14159); '
+    shell = 'vec3 a=abs(p); float s=box(p,S,.16); float rib=sin(max(a.x,a.z)*%s+p.y*7.)*.018; s+=rib+.012*(fbm3(p*3.)-.5); '
+    return {'/head': 'float s=egg(p,S*vec3(1.,1.05,1.)); vec3 q=vec3(abs(p.x),p.yz); s=ss(s,egg(q-vec3(.30,.02,.76),vec3(.15,.10,.16)),.04); d=part(d,s,2,p); d=part(d,ball(q-vec3(.30,.02,.62),.12),3,q);',
+        '/lid': w + shell % '0.' + 's=max(s,-(p.y*4.+10.-edge)*.18); float in_=box(p+vec3(0,.3,0),S-vec3(.22,.1,.22),.1); d=part(d,max(s,-in_),1,p); vec2 z=abs(vec2(p.x,p.z)); float knob=max(max(z.x,z.y)-1.05+.12*cos(atan(p.z,p.x)*8.),box(p,S+vec3(0,.05,0),.08)); d=part(d,knob,4,p);', '/base': w + shell % '0.' + 's=max(s,(p.y*4.+4.-edge)*.18); float in_=box(p-vec3(0,.3,0),S-vec3(.22,.1,.22),.1); d=part(d,max(s,-in_),1,p);'}, \
+        matters({1: f'shell(p,n,{c})', 2: 'flesh(p,n,vec3(.52,.50,.32))', 3: 'plain(vec3(.004),.05,n)', 4: f'shell(p*1.6,n,{c}*1.35)'}).replace('Mat matter(', 'Mat shell(vec3 p,vec3 n,vec3 c){ float r=.5+.5*sin(p.y*26.+5.*fbm(p*1.6)); vec3 k=c*(.62+.34*r+.35*(fbm(p*5.)-.3)); k=mix(k,k*vec3(.55,.50,.45),smoothstep(.55,.75,fbm(p*2.6+4.))*.6); Mat m=plain(k,.32,rough3(n,p,16.,.10)); m.coat=1.; return m; }\nMat matter(', 1)
+SHIELD = 'float e=length(max(abs(p.xy)-S.xy+vec2(.55,.75),0.))-.62; float bow=.10*(1.-pow(abs(p.x)/S.x,2.)); vec3 b=p; float s=box(b,vec3(S.xy-.06,S.z),.03); s=ss(s,abs(mod(p.x+.25,.50)-.25)-.010,.02); d=part(d,s,1,p); float rim=max(-box2(p.xy,S.xy-.17,.12),box(p,S+vec3(0,0,.03),.03)); d=part(d,rim,2,p); vec2 r=abs(p.xy)-S.xy+.085; vec2 rr=vec2(abs(p.x)>S.x-.17?abs(p.x)-S.x+.085:mod(p.x+.25,.5)-.25,abs(p.x)>S.x-.17?mod(p.y+.275,.55)-.275:abs(p.y)-S.y+.085); d=part(d,max(length(rr)-.042,abs(p.z)-S.z-.06),4,p); '
+@skin('shield/shield_base(_nopattern)?', 'shield#main', round=0, base='spruce_planks')
+def shield(n):
+    plain_ = n.endswith('nopattern'); boss = 'float bs=max(egg(p-vec3(0,0,S.z),vec3(.46,.46,.26)),-9.); d=part(d,bs,2,p); d=part(d,max(ring((p-vec3(0,0,S.z+.03)).xzy,.50,.05),-9.),4,p); d=part(d,max(min(abs(p.x)-.085,abs(p.y)-.085),box(p,S+vec3(-.05,-.05,.026),.02)),2,p); ' if plain_ else ''
+    return {'/plate': SHIELD + boss, '/handle': 'float s=box(p,S*.98,.12); d=part(d,s,3,p);'}, matters({1: 'photo_(p,n,.25,vec3(1.15,.90,.68),.6)' if plain_ else 'p.z<0.?photo_(p,n,.25,vec3(1.15,.90,.68),.6):plain(vec3(.80)*(.88+.18*fbm(p*4.)),.5,n)', 2: 'steel(p,n,vec3(.46,.45,.44),.7)', 3: 'leather(p,n,vec3(.10,.055,.030))', 4: 'steel(p,n,vec3(.66,.60,.46),.5)'})
+@skin('banner/banner_base', ['standing_banner#main', 'standing_banner#flag'], round=0)
+def banner(n): return {'/flag': 'float s=box(p,S,.01)+.030*sin(p.x*4.6+1.4*noise(p*1.1))*smoothstep(4.,-3.,p.y); d=part(d,s,1,p);', '/(bar|pole)': 'float s=box(p,S*.96,.10)+.02*noise(p*vec3(9.,2.,9.)); d=part(d,s,2,p);'}, matters({1: 'cloth(p,n,vec3(.82,.82,.80))', 2: 'wood(p,n,vec3(.20,.105,.045))'})
+@skin('bell/bell_body', 'bell#main', up=True)
+def bell(n): return {'/bell_body': 'float s=box(p,S*vec3(.96,1.,.96),.5); s=ss(s,abs(p.y-.42)-.022,.03); s=ss(s,abs(p.y+.36)-.022,.03); d=part(d,s,1,p);', '/bell_body/bell_base': 'float s=box(p,S*.96,.2); s=ss(s,abs(p.y)-.02,.03); d=part(d,s,1,p);'}, matters({1: 'steel(p,n,mix(vec3(.80,.52,.20),vec3(.34,.30,.16),.7*smoothstep(.45,.75,fbm(p*3.))),.6)'}), dict(shine=1.8)
+PLANK = 'vec3 q=S.x>S.z?p:p.zyx; vec3 T=S.x>S.z?S:S.zyx; float s=box(p,S*.99,.05); s=ss(s,abs(mod(p.y+T.y,.75)-.375)-.335,.0)*1.; '
+def boat_parts(raft):
+    if raft: b = 'float y=S.z<.5?p.y:p.y; float s=length(vec2(mod(p.y+.25,.5)-.25,p.z*(.24/max(S.z,.01))))-.245; float k=smoothstep(.05,.0,abs(mod(p.x+1.3*floor(p.y*2.+.5),1.7)-.85)); s-=.018*k; s=max(s,abs(p.x)-S.x); d=part(d,s*.6,1,p); d=part(d,box(p,S*vec3(1,1,.55),.02),3,p); d=part(d,max(abs(abs(p.x)-S.x*.6)-.09,box(p,S+.015,.05)),2,p); '
+    else: b = 'float s=box(p,S*.995,.06); float g=S.y>1.?mod(p.y+.25,.5)-.25:p.y; s=ss(s,.25-abs(g)-.012+(S.y>1.?0.:9.),.02); s=ss(s,S.y>1.?9.:abs(p.y)-.012,.02); d=part(d,s,1,p); vec2 r=vec2(abs(abs(p.x)-S.x+.22),abs(abs(p.y)-S.y*.55)); d=part(d,max(length(r)-.045,box(p,S+.012,.05)),2,p); '
+    oar = 'd=part(d,box(p,S*vec3(.8,.8,1.),.12)+.006*noise(p*vec3(8.,8.,2.)),1,p.zxy); d=part(d,max(box(p,S*vec3(.9,.9,1.),.1),abs(p.z-.6)-.10),4,p);'
+    return {'/(left|right|front|back|bottom)': b, '/(left|right)_paddle:0': oar, '/(left|right)_paddle:1': 'd=part(d,box(p,S*vec3(.98,.98,1.),.08),1,p.zxy);'}
+@skin('(chest_)?boat/.*', 'boat/oak#main', round=0)
+def boat(n):
+    t, w = n.split('/'); raft = w == 'bamboo'; parts = boat_parts(raft); m = {1: 'photo_(p,n,.25,vec3(1.),.6)', 2: 'cloth(p*2.,n,vec3(.42,.32,.18))' if raft else 'steel(p,n,vec3(.40,.38,.36),.7)', 3: 'plain(vec3(.05,.04,.02),.9,n)', 4: 'leather(p,n,vec3(.12,.07,.04))'}; o = dict(base=f'{w}_planks', layer=[f'{t}/{w}#main'])
+    if raft: m[1] = 'plain(mix(vec3(.62,.46,.16),vec3(.40,.40,.13),fbm(p*vec3(.8,5.,5.)))*(.75+.4*noise(p*vec3(1.5,30.,30.))),.4,n)'
+    if t == 'chest_boat': f = lambda up: chest_code(up).replace(',1,p)', ',11,p)').replace(',2,p)', ',12,p)').replace(',3,p)', ',13,p)').replace(',4,p)', ',12,p)'); parts.update({'/chest_bottom': f(False).replace('p.y*-1.', 'p.y*-1.'), '/chest_lid': f(True), '/chest_lock': LOCK.replace(',5,p)', ',15,p)').replace(',3,p)', ',13,p)')}); m.update({11: 'wood(p*1.2,n,vec3(.26,.14,.055))', 12: 'steel(p,n,vec3(.26,.24,.23),.8)', 13: 'wood(p,n,vec3(.05,.028,.012))', 15: 'steel(p,n,vec3(.62,.55,.38),.5)'})
+    return parts, matters(m), o
+@skin('minecart/minecart', 'minecart#main', round=0)
+def minecart(n): return {'/.*': 'float s=box(p,S,.05); vec2 a=abs(p.xy); s=ss(s,-max(max(a.x-S.x+.30,a.y-S.y+.24),-.04),.03); s=ss(s,abs(mod(p.x+.5,1.)-.5)-.012,.02); d=part(d,s,1,p); vec2 r=a.y>S.y-.24?vec2(mod(p.x+.25,.5)-.25,a.y-S.y+.12):vec2(a.x-S.x+.15,mod(p.y+.25,.5)-.25); d=part(d,max(length(r)-.045,abs(p.z)-S.z-.04),2,p);'}, matters({1: 'steel(p,n,mix(vec3(.34,.34,.35),vec3(.26,.13,.07),.85*smoothstep(.50,.68,fbm(p*1.6))),.85)', 2: 'steel(p,n,vec3(.45,.42,.40),.7)'})
+@skin('armorstand/armorstand', 'armor_stand#main', round=0)
+def stand(n): return {'/base_plate': 'float s=box(p,S*.99,.05); s=ss(s,abs(length(p.xz)-1.2)-.02,.02); d=part(d,s,2,p);', '/head/hat': 'd=9.;', '/.*': 'd=part(d,box(p,S*.95,.13)+.008*noise(p*vec3(9.,2.,9.)),1,p);'}, matters({1: 'wood(p,n,vec3(.42,.26,.12))', 2: 'stone(p,n,vec3(.40,.39,.37))'})
+@skin('trident/trident', 'trident#main', round=0)
+def trident(n): return {'/pole': 'd=part(d,box(p,S,.06)+.012*sin((p.y+atan(p.z,p.x)*.16)*22.),1,p);', '/pole/.*': 'd=part(d,box(p,S,.05),2,p);'}, matters({1: 'steel(p,n,vec3(.10,.30,.28),.6)', 2: 'steel(p,n,vec3(.42,.72,.66),.4)'})
+@skin('conduit/base', 'conduit#shell')
+def conduit(n): return {'/.*': 'vec3 q=p; float a=atan(q.y,q.x),r=length(q.xy); float s=box(p,S,.35)+.05*sin(r*13.+a*1.); d=part(d,s*.7,1,p);'}, matters({1: 'bone_(p,n,mix(vec3(.62,.46,.30),vec3(.80,.68,.54),.5+.5*sin(length(p.xy)*13.+atan(p.y,p.x))))'}), dict(shine=2.)
+@skin('end_crystal/end_crystal', 'end_crystal#main', round=0, deep=.35)
+def crystal(n):
+    f = 'vec3 a=abs(p); float e=max(max(min(max(a.x,a.y),min(max(a.y,a.z),max(a.x,a.z))),0.),0.); float mid_=max(max(min(a.x,a.y),min(a.y,a.z)),min(a.x,a.z)); '
+    return {'/outer_glass(/inner_glass)?': f + 'd=part(d,max(box(p,S,.04),.80-mid_)*.8,1,p);', '/outer_glass/inner_glass/cube': 'vec3 a=abs(p); vec2 k=cells(p*2.6); float s=box(p,S,.03)+.10*k.x; d=part(d,s*.6,2,p);', '/base': 'vec2 k=cells(p*2.2); d=part(d,(box(p,S,.05)+.12*smoothstep(.0,.6,k.x))*.6,3,p);'}, matters({1: 'glowing(gem(vec3(.80,.90,.98),n,.5),vec3(.12,.16,.20))', 2: 'glowing(gem(vec3(.92,.35,.75),n,.6),vec3(.55,.10,.42)*(.4+fbm(p*3.)))', 3: 'stone(p,n,vec3(.085,.08,.09))'})
+@skin('enchantment/enchanting_table_book', 'book#main', round=0)
+def book_(n): return {'/.*(lid|seam)': 'float s=max(box2(p.xy,S.xy,.02),abs(p.z)-.03); d=part(d,s,1,p); d=part(d,max(max(-box2(p.xy,S.xy-.10,.05),box2(p.xy,S.xy-.05,.05)),abs(p.z)-.045),2,p); d=part(d,max(abs(length(p.xy)-.28)-.035,abs(p.z)-.045),2,p);', '/.*page.*': 'float s=box(p,max(S,vec3(.02)),.0); d=part(d,s,3,p);'}, matters({1: 'leather(p,n,vec3(.22,.045,.030))', 2: 'gold(p,n)', 3: 'paper(p,n,mix(vec3(.80,.70,.50),vec3(.12,.07,.03),smoothstep(.35,.30,abs(mod(p.y,.17)-.085)/.085*.9+.0)*step(.42,noise(vec3(p.x*16.,floor(p.y/.17)*7.,1.)))*step(abs(p.x),S_.x)*step(abs(p.y),.86)))'}).replace('Mat matter(', 'const vec3 S_=vec3(.50,1.,1.);\nMat matter(', 1)
+# armor: only the parts that cover something are there, the rest of the box stays empty
+METAL = dict(iron='steel(p,n,vec3(.33,.34,.36),.5)', gold='steel(p,n,vec3(.78,.40,.065),.3)', copper='steel(p,n,vec3(.47,.175,.080),.5)', diamond='steel(p,n,vec3(.085,.40,.42)*(.85+.4*fbm(p*2.)),.15)', netherite='steel(p,n,vec3(.095,.080,.085),.6)', chainmail='steel(p,n,vec3(.22,.22,.235),.6)', leather='leather(p,n,vec3(.80))', leather_overlay='leather(p,n,vec3(.20,.12,.07))', turtle_scute='shell_(p,n)', power_suit='red(p,n)')
+TRIM = dict(iron='vec3(.42,.32,.16)', gold='vec3(.90,.58,.18)', copper='vec3(.62,.30,.15)', diamond='vec3(.40,.42,.45)', netherite='vec3(.30,.25,.22)', chainmail='vec3(.30,.29,.29)', power_suit='vec3(.78,.42,.08)')
+MAIL = 's=s-.028*abs(sin(p.y*42.)*sin((p.x+p.z)*42.)+.0); '
+@skin('equipment/humanoid(_leggings)?/.*', ['player#helmet', 'player#chestplate', 'player#boots'], deep=.62)
+def armor(n):
+    legs = 'leggings' in n; k = n.split('/')[2]; mail = MAIL if k == 'chainmail' else ''; over = k == 'leather_overlay'; soft = k.startswith('leather')
+    fold = 's+=folds(p,1.2)*.8; ' if soft else ''
+    head = 'float s=box(p,S*vec3(.98,.98,.98),.42); ' + mail + fold + 'float cut=max(max(abs(p.x)-.62,p.y-.12),-(p.z-.05)); cut=min(cut,max(p.y+.62,-9.)); ' + ('' if soft or k == 'turtle_scute' else 'd=part(d,max(max(egg(p-vec3(0,.40,-.0),vec3(.10,.78,1.12)),-p.y+.15),-9.),2,p); d=part(d,max(abs(cut-.055)-.055,box(p,S+.035,.42)),2,p); d=part(d,max(box(p-vec3(0,-.10,1.0),vec3(.07,.30,.06),.03),-9.),2,p); ') + 's=max(s,-cut); d=part(d,s,1,p); '
+    body = 'float s=box(p,vec3(S.x*.98,S.y,S.z*.96),.24); vec3 q=vec3(abs(p.x),p.yz); ' + ('' if soft or mail else 's=su(s,egg(q-vec3(.42,.52,S.z*.80),vec3(.50,.52,.26)),.12); s=ss(s,abs(p.x)-.012+step(p.z,0.)*9.,.05); for(int i=0;i<3;i++) s=ss(s,abs(p.y+.32+.36*float(i))-.014,.04); ') + mail + fold + 's=ss(s,egg(p-vec3(0,S.y,.12),vec3(.46,.40,.60)),.03); d=part(d,s,1,p); d=part(d,max(abs(egg(p-vec3(0,S.y,.12),vec3(.50,.44,.66)))-.03,box(p,S+.03,.2)),2,p); d=part(d,box(p+vec3(0,S.y-.09,0),vec3(S.x+.01,.09,S.z+.01),.05),2,p); '
+    arm_ = 'float cut=-(p.y-(S.y-%s)); float s=box(p,S*vec3(.99,1.,.99),.24); %s %s s=max(s,cut); d=part(d,s,1,p); d=part(d,max(max(abs(cut+.05)-.05,box(p,S+.03,.24)),-9.),2,p); ' % ('1.5' if not soft else '1.9', '' if soft or mail else 's-=.035*(1.-fract((S.y-p.y)*2.4));', mail + fold)
+    boots = 'float s=box(p,S*vec3(.99,1.,1.02),.16); %s %s float cut=p.y+S.y-1.15; s=max(s,cut); d=part(d,s,1,p); d=part(d,max(abs(cut+.06)-.06,box(p,S+.03,.16)),2,p); d=part(d,box(p+vec3(0,S.y-.07,0),vec3(S.x+.02,.07,S.z+.04),.03),3,p); ' % ('' if soft or mail else 's=ss(s,abs(p.y+S.y-.55)-.014,.04); s=ss(s,abs(p.y+S.y-.80)-.014,.04);', mail + fold)
+    if k == 'power_suit':
+        body += 'd=part(d,egg(p-vec3(0,.52,S.z*1.02),vec3(.20,.20,.09)),6,p); d=part(d,ring((p-vec3(0,.52,S.z*1.02)).xzy,.23,.045),2,p); '; head = head.replace('float cut=max(max(abs(p.x)-.62,p.y-.12),-(p.z-.05)); cut=min(cut,max(p.y+.62,-9.));', 'float cut=9.;') + 'd=part(d,max(max(abs(p.x)-.60+.18*smoothstep(-.2,-.8,p.y),max(p.y-.50,-p.y-.80)),max(box(p,S+vec3(-.02,0,.035),.42),-p.z)),2,p); vec3 q=vec3(abs(p.x)-.34,p.y-.10-.12*(abs(p.x)-.34),p.z-1.02); d=part(d,box(q,vec3(.19,.055,.14),.02),6,p); d=part(d,box(p-vec3(0,-.52,1.02),vec3(.22,.018,.12),.005),3,p); '
+    if over: head, body, arm_, boots = (re.sub(r'd=part\(d,s,1,p\);', 'd=part(d,max(s,abs(abs(p.x)-S.x*.55)-.05),2,p);', q) for q in (head, body, arm_, boots))
+    if k == 'leather': head, body, arm_, boots = (re.sub(r'd=part\(d,(max\((max|abs)|box)[^;]*,2,p\);', '', q) for q in (head, body, arm_, boots))
+    leg_ = 'float s=box(p,S*.99,.20); vec3 q=p; %s %s float cut=-(p.y+S.y-.55); s=max(s,cut); d=part(d,s,1,p); %s' % ('' if soft or mail else 's=ss(s,abs(p.y+.62)-.014,.04); s=ss(s,abs(p.y-.55)-.014,.04);', mail + fold, '' if soft else 'd=part(d,egg(p-vec3(0,.02,S.z*.90),vec3(.38,.30,.20)),2,p);')
+    waist = 'float s=box(p,S*vec3(.99,1.,.98),.2); %s float cut=p.y+S.y-1.0; s=max(s,cut); d=part(d,s,1,p); d=part(d,max(abs(p.y+S.y-.78)-.12,box(p,S+.03,.2)),2,p); d=part(d,box(p-vec3(0,-S.y+.78,S.z),vec3(.20,.16,.06),.04),3,p);' % (mail + fold)
+    m = {1: METAL[k], 2: f'steel(p,n,{TRIM[k]},.3)' if k in TRIM else METAL[k], 3: 'leather(p,n,vec3(.09,.055,.035))' if not soft else METAL[k], 6: 'glowing(plain(vec3(.3,.5,.6),.1,n),vec3(.60,.92,1.))'}
+    M_ = matters(m).replace('Mat matter(', 'Mat red(vec3 p,vec3 n){ Mat m=plain(vec3(.36,.012,.010)*(.8+.3*fbm(p*5.)),.25,rough3(n,p,30.,.04)); m.coat=1.; return m; }\nMat shell_(vec3 p,vec3 n){ vec2 k=cells(p*2.4); vec3 c=mix(vec3(.05,.10,.02),vec3(.22,.36,.08),smoothstep(.0,.35,k.y-k.x))*(.7+.5*fbm(p*7.)); Mat m=plain(c,.35,rough3(n,p,10.,.1)); m.coat=1.; return m; }\nMat matter(', 1)
+    if legs: return {'/body': waist, '/(left|right)_leg': leg_}, M_, dict(layer=['player#leggings'], shine=1.7)
+    return {'/head': head, '/body': body, '/(left|right)_arm': arm_, '/(left|right)_leg': boots}, M_, dict(shine=1.7)
+@skin('equipment/wings/elytra', 'elytra#main', round=0, deep=.5)
+def elytra(n): return {'/.*_wing': 'float side=p.x; float w=box2(p.xy,S.xy,.5); vec2 o=vec2(p.x+S.x,p.y-S.y); float a=atan(o.x,-o.y),r=length(o); float v=smoothstep(.05,.0,abs(fract(a*7.)-.5)*r*.3); float s=max(w,abs(p.z)-S.z*.9)-.02*v; s=max(s,r-4.75-.35*abs(sin(a*7.*3.14159))); d=part(d,s*.8,1,vec3(a,r,v));'}, matters({1: 'plain(mix(vec3(.36,.36,.45),vec3(.62,.60,.68),fbm(vec3(l.x*9.,l.y*2.,1.)))*(1.-.45*l.z)*(.75+.35*fbm(p*4.)),.5,rough3(n,p,14.,.1))'})
