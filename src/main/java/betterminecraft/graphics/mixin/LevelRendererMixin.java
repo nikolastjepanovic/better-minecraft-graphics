@@ -3,6 +3,7 @@ package betterminecraft.graphics.mixin;
 import betterminecraft.graphics.Lighting;
 import betterminecraft.graphics.Post;
 import betterminecraft.graphics.Sight;
+import betterminecraft.graphics.Sky;
 import betterminecraft.graphics.Terrain;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -81,6 +82,23 @@ abstract class LevelRendererMixin {
     private void drawShadows(CallbackInfo ci, @Local FeatureRenderDispatcher.PreparedFrame things) {
         Lighting.prepare(levelRenderState, viewArea, usingMultiDrawIndirectForTerrain && sectionRenderDispatcher != null,
             (view, sections) -> Terrain.prepare(sections, sectionRenderDispatcher, view, false, 0, true), things);
+    }
+
+    /** Decided once for each frame, so that the game never draws clouds that it did not prepare. */
+    @Unique
+    private boolean betterMinecraftGraphics$ownClouds;
+
+    @Inject(method = "prepareTranslucents", at = @At("HEAD"))
+    private void chooseClouds(CallbackInfo ci) {
+        betterMinecraftGraphics$ownClouds = Sky.isActive();
+    }
+
+    /** The flat clouds of the game would be in front of ours. */
+    @Inject(method = "shouldRenderClouds", at = @At("HEAD"), cancellable = true)
+    private void hideFlatClouds(CallbackInfoReturnable<Boolean> cir) {
+        if (betterMinecraftGraphics$ownClouds) {
+            cir.setReturnValue(false);
+        }
     }
 
     @Inject(method = "prepareChunkRendersIndirect", at = @At("HEAD"), cancellable = true)

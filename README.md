@@ -27,6 +27,12 @@ Free and open source · Only needs Fabric Loader
 
 All pictures were taken in the game with version 0.2.0 and `realistic-blocks`.
 
+### Items, before and now
+
+![24 items, each with the picture of the game and the new one](docs/items.jpg)
+
+More than 800 item pictures are new. The ones on the left are from the game and belong to Mojang, they are only shown here to compare.
+
 </div>
 
 ## What it does
@@ -48,7 +54,6 @@ All pictures were taken in the game with version 0.2.0 and `realistic-blocks`.
 3. Put the jar into the `mods` folder of your Minecraft folder, and the zip into `resourcepacks`, without unpacking it.
 4. Remove Iris and Sodium. They replace the same parts of the game, so they cannot run together with this mod.
 5. In the game, turn on `realistic-blocks` in Options, Resource Packs. Any other pack in the LabPBR format works too. Without one the light works, but blocks stay flat.
-6. In Options, Video Settings, set Clouds to Off. The mod draws clouds of its own, and those of the game would be in front of them.
 
 ## Requirements
 
