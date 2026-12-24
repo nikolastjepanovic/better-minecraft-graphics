@@ -15,6 +15,18 @@ Free and open source · Only needs Fabric Loader
 
 **[Download](https://github.com/nikolastjepanovic/better-minecraft-graphics/releases/latest)** · [What it does](#what-it-does) · [Installation](#how-to-install) · [Requirements](#requirements) · [Limits](#limits) · [Build](#build) · [License](#license)
 
+![Sunset over a lagoon](docs/sunset.jpg)
+
+| Day | Rain |
+| --- | --- |
+| ![A lagoon in the jungle by day](docs/day.jpg) | ![Rain with drops on the screen](docs/rain.jpg) |
+
+| Cherry grove | Forest | Night |
+| --- | --- | --- |
+| ![Cherry trees in bloom](docs/cherry.jpg) | ![Trees above the water](docs/trees.jpg) | ![Clouds and stars at night](docs/night.jpg) |
+
+All pictures were taken in the game with version 0.2.0 and `realistic-blocks`.
+
 </div>
 
 ## What it does
@@ -36,6 +48,7 @@ Free and open source · Only needs Fabric Loader
 3. Put the jar into the `mods` folder of your Minecraft folder, and the zip into `resourcepacks`, without unpacking it.
 4. Remove Iris and Sodium. They replace the same parts of the game, so they cannot run together with this mod.
 5. In the game, turn on `realistic-blocks` in Options, Resource Packs. Any other pack in the LabPBR format works too. Without one the light works, but blocks stay flat.
+6. In Options, Video Settings, set Clouds to Off. The mod draws clouds of its own, and those of the game would be in front of them.
 
 ## Requirements
 
@@ -55,7 +68,7 @@ A graphics card that runs Minecraft with Vulkan. The mod was developed and measu
 
 The jar is written to `build/libs`.
 
-This repository holds only code, the pictures come with the releases. The shaders of the game belong to Mojang, so they are not in the repository and not in the jar either: `GameShaders.java` takes them from the game of the player while it starts and adds our light to them.
+This repository holds only code, the textures come with the releases. The shaders of the game belong to Mojang, so they are not in the repository and not in the jar either: `GameShaders.java` takes them from the game of the player while it starts and adds our light to them.
 
 ## License
 
