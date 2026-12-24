@@ -46,11 +46,12 @@ __pycache__/
 /versions/
 logs/
 
-# pictures are only in the releases
+# textures are only in the releases
 /src/pack/assets/minecraft/textures/
 /src/pack/assets/bmg/textures/
 *.png
 *.jpg
+!/docs/*.jpg
 *.zip
 *.jar
 !/gradle/wrapper/gradle-wrapper.jar
