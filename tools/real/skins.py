@@ -100,7 +100,7 @@ def main():
         except Exception as e: print('FAILED', n, type(e).__name__, str(e).replace('\n', ' ')[:900], flush=True); continue
         if a is None: continue
         im = finish(a); f = '\\\\?\\' + os.path.abspath(f'{OUT}/{E}{n}.png'); os.makedirs(os.path.dirname(f), exist_ok=True); im.save(f.replace('/', '\\'), compress_level=6); made.append((n, im))
-        if E + n + '.png.mcmeta' in jar.namelist(): open(f.replace('/', '\\') + '.mcmeta', 'wb').write(jar.read(E + n + '.png.mcmeta'))
+        if E + n + '.png.mcmeta' in jar.namelist(): open(f.replace('/', '\\') + '.mcmeta', 'wb').write(b'{"villager": {"hat": "none"}}\n' if re.match('villager/(type|profession)/', n) else jar.read(E + n + '.png.mcmeta'))  # with a hat, the game would leave out the face of the land
     print(len(made), 'skins in', round(time.time() - t), 's')
     sheet = next((a for a in sys.argv[6:] if a.endswith('.png')), None)
     if sheet and made:
