@@ -387,9 +387,6 @@ entity/slime/magmacube
 entity/slime/slime
 entity/squid/squid_baby
 entity/trident/trident_riptide
-entity/villager/baby/desert
-entity/villager/baby/jungle
-entity/villager/baby/taiga
 entity/warden/warden
 entity/warden/warden_bioluminescent_layer
 entity/warden/warden_heart
