@@ -33,6 +33,7 @@ final class Materials {
         new Rule("(tall_grass|tall_seagrass|large_fern|sunflower|lilac|rose_bush|peony)_top", 0, 0.75),
 
         new Rule(".*jack_o_lantern|.*_front_on|.*torch|.*fire_\\d|(soul_)?campfire_fire|.*candle_lit|end_rod", 1, 0.95),
+        new Rule(".*fire_\\d|(soul_)?campfire_fire", 1, 0.97), // only light, without any shadow
         new Rule("lava_(still|flow)", 1, 1.0), // drawn by lava.glsl
         new Rule("magma", 1, 0.56), // as well
         new Rule("redstone_torch_off", 1, 0.0),

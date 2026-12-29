@@ -29,6 +29,7 @@ import net.minecraft.util.Util;
 final class Surfaces {
     private static final int LEVELS = 5;
     private static final int EACH_FRAME = 48;
+    private static final int CELLS = 16;
     private static Pictures relief;
     private static Pictures shine;
     private static int generation;
@@ -86,8 +87,12 @@ final class Surfaces {
             Util.backgroundExecutor().execute(() -> {
                 for (int k; (k = next.getAndIncrement()) < all.size() && now == generation; ) {
                     TextureAtlasSprite sprite = all.get(k);
-                    read(resources, sprite, "_n", true, now);
-                    read(resources, sprite, "_s", false, now);
+                    boolean[] moving = sprite.contents().isAnimated() ? moving(resources, sprite) : null;
+                    if (moving != null && moving.length == 0) {
+                        continue;
+                    }
+                    read(resources, sprite, "_n", true, now, moving);
+                    read(resources, sprite, "_s", false, now, moving);
                 }
             });
         }
@@ -106,7 +111,47 @@ final class Surfaces {
         }
     }
 
-    private static void read(ResourceManager resources, TextureAtlasSprite sprite, String end, boolean ofRelief, int now) {
+    /**
+     * The two extra pictures show only the first moment of an animation. On a flame that has moved on they would leave lines and dark
+     * edges that belong to nothing. This finds the parts whose shape changes. Null: none, empty: almost everything moves.
+     */
+    private static boolean[] moving(ResourceManager resources, TextureAtlasSprite sprite) {
+        Identifier name = sprite.contents().name();
+        Optional<Resource> file = resources.getResource(name.withPath("textures/" + name.getPath() + ".png"));
+        int width = sprite.contents().width(), height = sprite.contents().height();
+        if (file.isEmpty()) {
+            return null;
+        }
+        try (InputStream in = file.get().open(); NativeImage image = NativeImage.read(in)) {
+            int across = image.getWidth() / width, frames = across * (image.getHeight() / height), used = 0, count = 0;
+            boolean[] cells = new boolean[CELLS * CELLS];
+            for (int cell = 0; cell < cells.length; cell++) {
+                int x0 = cell % CELLS * width / CELLS, x1 = (cell % CELLS + 1) * width / CELLS, y0 = cell / CELLS * height / CELLS, y1 = (cell / CELLS + 1) * height / CELLS;
+                int changed = 0;
+                boolean something = false;
+                for (int y = y0; y < y1; y++) {
+                    for (int x = x0; x < x1; x++) {
+                        int low = 255, high = 0;
+                        for (int f = 0; f < frames; f++) {
+                            int alpha = image.getPixel(f % across * width + x, f / across * height + y) >>> 24;
+                            low = Math.min(low, alpha);
+                            high = Math.max(high, alpha);
+                        }
+                        something |= high > 127;
+                        changed += high - low > 60 ? 1 : 0;
+                    }
+                }
+                cells[cell] = changed * 50 > (x1 - x0) * (y1 - y0);
+                used += something || cells[cell] ? 1 : 0;
+                count += cells[cell] ? 1 : 0;
+            }
+            return count == 0 ? null : count * 5 > used * 3 ? new boolean[0] : cells;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static void read(ResourceManager resources, TextureAtlasSprite sprite, String end, boolean ofRelief, int now, boolean[] moving) {
         Identifier name = sprite.contents().name();
         Optional<Resource> file = resources.getResource(name.withPath("textures/" + name.getPath() + end + ".png"));
         if (file.isEmpty()) {
@@ -122,11 +167,19 @@ final class Surfaces {
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     int pixel = image.getPixel(Math.min((int) ((x + 0.5f) * step), image.getWidth() - 1), Math.min((int) ((y + 0.5f) * step), image.getHeight() - 1));
+                    if (moving != null && moving[y * CELLS / height * CELLS + x * CELLS / width]) {
+                        pixel = ofRelief ? 0xFF8080FF : 0; // flat, and as if there was no such picture
+                    }
                     levels[0].put((byte) (pixel >> 16)).put((byte) (pixel >> 8)).put((byte) pixel).put((byte) (pixel >>> 24));
                 }
             }
             if (!ofRelief) {
                 glow(levels[0], name.getPath().substring(name.getPath().lastIndexOf('/') + 1));
+                for (int i = 0; moving != null && i < width * height; i++) {
+                    if (moving[i / width * CELLS / height * CELLS + i % width * CELLS / width]) {
+                        levels[0].putInt(i * 4, 0);
+                    }
+                }
             }
             levels[0].flip();
             int w = width, h = height, count = 1;

@@ -119,6 +119,8 @@ public final class GameShaders {
                 vec2 center = (vertexData.UV0 + decodeVertex(TerrainVertexBuffer, BufferStartOffsets, gl_VertexIndex ^ 2).UV0) * 0.5;
                 vec3 place = vertexData.position + vec3(ChunkPosition.x & 1023, ChunkPosition.y, ChunkPosition.z & 1023);
                 gl_Position += ModelViewMat * vec4(wind(place, vertexData.UV0, center, vertexData.UV2.y * 1.066), 0.0);
+                // A flame throws no shadow
+                if (abs(textureLod(Kinds, center, 0.0).g - 0.97) < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
             #endif
             }
             """;

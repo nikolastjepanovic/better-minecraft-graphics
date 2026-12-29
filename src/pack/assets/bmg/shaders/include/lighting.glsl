@@ -50,6 +50,12 @@ vec3 lightSurface(sampler2D blocks, vec2 uv, vec3 color, vec3 tint, vec3 positio
     float molten = textureLod(Kinds, uv, 0.0).g;
     if (molten > 0.98 || abs(molten - 0.56) < 0.015) return moltenSurface(blocks, position, normal, levels, molten > 0.98);
 
+    if (molten > 0.96) {
+        // A flame is light itself: nothing shades it, and no shadow of its own sheets draws lines on it
+        vec3 flame = toLinear(clamp(color, 0.0, 1.0));
+        return flame * (0.35 + 2.3 * smoothstep(0.08, 0.60, max(flame.r, max(flame.g, flame.b))));
+    }
+
     // The game darkens sides by a fixed amount, here the real light does it
     vec3 n2 = normal * normal;
     float side = n2.x * 0.6 + n2.z * 0.8 + n2.y * (normal.y > 0.0 ? 1.0 : 0.5);

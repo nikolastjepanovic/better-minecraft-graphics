@@ -42,6 +42,8 @@ vec3 lightThing(vec3 color, vec3 normal, vec3 position, vec2 levels) {
     float sky = clamp(levels.y * 1.066, 0.0, 1.0), block = clamp(levels.x * 1.066, 0.0, 1.0);
     float facing = dot(normal, SunDirection.xyz);
     float sun = max(facing, 0.0);
+    // Full light of blocks: it burns or shines itself, and the flames around a creature must not shade each other
+    if (levels.x > 0.93) sun = 0.0;
     if (sun > 0.0) sun *= sunReaching(position, normal, 1.0 - facing, sky);
     vec3 light = lightHere(normal, sun, sky, block);
     vec3 view = normalize(position);
