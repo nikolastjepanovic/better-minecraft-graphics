@@ -188,7 +188,56 @@ public class PlayTest implements ClientModInitializer {
             pause(3000);
             shot("tree-" + biome + "-2");
             count(biome);
+            List<double[]> eyes = feet();
+            for (int i = 0; i < eyes.size(); i++) {
+                double[] eye = eyes.get(i);
+                look(eye[0], eye[1] - 1.62, eye[2], (float) eye[3], 12);
+                pause(2500);
+                shot("foot-" + biome + "-" + i);
+            }
         }
+    }
+
+    /** Places to see the lower end of trunks from close by, half of them trunks with another one beside them. */
+    private List<double[]> feet() throws Exception {
+        return onClient(() -> {
+            var level = client.level;
+            var middle = client.player.blockPosition();
+            List<double[]> beside = new ArrayList<>(), alone = new ArrayList<>();
+            for (int x = middle.getX() - 60; x <= middle.getX() + 60; x++) {
+                for (int z = middle.getZ() - 60; z <= middle.getZ() + 60; z++) {
+                    int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+                    for (int y = top; y > top - 30; y--) {
+                        var at = new net.minecraft.core.BlockPos(x, y, z);
+                        if (!Logs.isLog(level.getBlockState(at)) || Logs.isLog(level.getBlockState(at.below())) || !Logs.isLog(level.getBlockState(at.above(2)))) {
+                            continue;
+                        }
+                        boolean two = false;
+                        for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                            two |= Logs.isLog(level.getBlockState(at.relative(side)));
+                        }
+                        for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                            boolean free = true;
+                            for (int i = 1; i <= 5; i++) {
+                                free &= level.getBlockState(at.relative(side, i).above()).isAir() && level.getBlockState(at.relative(side, i).above(2)).isAir();
+                            }
+                            if (free) {
+                                var eye = at.relative(side, 4);
+                                (two ? beside : alone).add(new double[]{eye.getX() + .5, y + 2.4, eye.getZ() + .5, side.getOpposite().toYRot()});
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+            var random = new java.util.Random(5);
+            java.util.Collections.shuffle(beside, random);
+            java.util.Collections.shuffle(alone, random);
+            List<double[]> all = new ArrayList<>(beside.subList(0, Math.min(3, beside.size())));
+            all.addAll(alone.subList(0, Math.min(5 - all.size(), alone.size())));
+            return all;
+        });
     }
 
     /** Logs of real trees stay round. What is whole here belongs to a house, or it is a mistake. */

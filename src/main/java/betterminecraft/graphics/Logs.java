@@ -114,7 +114,11 @@ public final class Logs {
                 } else {
                     // Wood without bark does not grow out of the ground
                     int touch = touches(next, side.getOpposite());
-                    built += touch == BUILT || worked && touch == GROUND ? 1 : 0;
+                    if (touch == BUILT && !worked && isRock(next)) {
+                        uneven = true;
+                    } else {
+                        built += touch == BUILT || worked && touch == GROUND ? 1 : 0;
+                    }
                 }
             }
             // A row of posts that are not equally high
@@ -285,6 +289,11 @@ public final class Logs {
             }
         }
         return all;
+    }
+
+    /** Trees grow beside it, and people build with it. */
+    private static boolean isRock(BlockState state) {
+        return state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.MOSSY_COBBLESTONE);
     }
 
     /** Ground, and what grows on trees. */

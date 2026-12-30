@@ -521,6 +521,11 @@ class JointsTest {
         BlockState x = log(Blocks.OAK_LOG, Direction.Axis.X), z = log(Blocks.OAK_LOG, Direction.Axis.Z), green = Blocks.OAK_LEAVES.defaultBlockState();
         World branch = new World().fill(0, 5, 0, 0, 5, 0, x).fill(0, 5, 1, 0, 5, 1, x).fill(1, 5, 2, 1, 5, 2, z).fill(1, 6, 3, 1, 6, 3, green).fill(1, 5, 3, 1, 5, 3, green);
         assertFalse(whole(branch, 0, 5, 0));
+        // A tree beside a rock, and a post beside a wall of the same stone
+        World rock = new World().fill(0, 1, 0, 0, 9, 0, oak).fill(1, 1, 0, 2, 2, 1, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        assertTrue(whole(rock, 0, 5, 0));
+        rock.fill(-1, 9, -1, 1, 10, 1, leaves).set(0, 9, 0, oak);
+        assertFalse(whole(rock, 0, 1, 0));
         // A fallen tree with a mushroom on it
         World fallen = new World().fill(0, 0, 0, 9, 0, 0, dirt).fill(0, 1, 0, 0, 1, 0, oak).fill(2, 1, 0, 4, 1, 0, x).fill(3, 2, 0, 3, 2, 0, Blocks.RED_MUSHROOM.defaultBlockState());
         assertFalse(whole(fallen, 3, 1, 0));

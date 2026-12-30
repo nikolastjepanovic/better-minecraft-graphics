@@ -154,11 +154,11 @@ public final class Trees {
                     what = OUT;
                 } else {
                     what = Logs.isWorked(next) == kind.worked && outline(level, there, axis, at) == mine ? ON : CLOSED;
-                    if (what == CLOSED && i == 0 && axis == Direction.Axis.Y && !kind.worked && isAlone(mine) && !Logs.isWorked(next)) {
+                    if (what == CLOSED && i == 0 && axis == Direction.Axis.Y && !kind.worked && isAlone(mine) && !Logs.isWorked(next) && isInGround(level, there, at)) {
                         what = ROOTS; // the log below stands in the ground, the roots begin on top of it
                     }
                 }
-            } else if (i == 0 && axis == Direction.Axis.Y && !kind.worked && (next.is(BlockTags.DIRT) || next.is(BlockTags.SUBSTRATE_OVERWORLD) || next.is(BlockTags.SUPPORTS_VEGETATION))) {
+            } else if (i == 0 && axis == Direction.Axis.Y && !kind.worked && isGround(next)) {
                 what = ROOTS;
             }
             ends = ends << 2 | what;
@@ -167,6 +167,23 @@ public final class Trees {
         int column = axis == Direction.Axis.Y && !kind.worked ? (pos.getX() * 7 + pos.getZ() * 13 & 3) << 3 | pos.getY() & 7 : 0;
         key = key << 5 | column;
         return kind.shape(key, k -> makeTrunk(kind, axis, k));
+    }
+
+    private static boolean isGround(BlockState state) {
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.SUPPORTS_VEGETATION);
+    }
+
+    /** Ground around a log, open on one side at most, like at a slope. Another trunk beside it is no ground. */
+    private static boolean isInGround(BlockAndTintGetter level, BlockPos pos, BlockPos.MutableBlockPos at) {
+        int ground = 0;
+        for (int i = 0; i < 4; i++) {
+            BlockState side = level.getBlockState(at.setWithOffset(pos, Direction.from2DDataValue(i)));
+            if (isLog(side)) {
+                return false;
+            }
+            ground += isGround(side) ? 1 : 0;
+        }
+        return ground >= 3;
     }
 
     /** Nothing next to it on its four sides. */
