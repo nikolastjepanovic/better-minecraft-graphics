@@ -94,7 +94,7 @@ public final class Logs {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         int low = reach(level, pos, Direction.DOWN, POST, at), high = reach(level, pos, Direction.UP, POST, at);
         boolean worked = isWorked(state), mixed = false, uneven = false;
-        int leaves = 0, built = 0, beside = -1;
+        int leaves = 0, built = 0, across = 0, beside = -1;
         for (int y = -low; y <= high; y++) {
             mixed |= isWorked(level.getBlockState(at.set(pos.getX(), pos.getY() + y, pos.getZ()))) != worked;
             int logs = 0;
@@ -105,14 +105,18 @@ public final class Logs {
                     if (next.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y) {
                         logs |= 1 << i;
                     } else {
-                        built++;
+                        across++;
                     }
                 } else if (isGrown(next)) {
                     leaves++;
                 } else {
                     // Wood without bark does not grow out of the ground
                     int touch = touches(next, side.getOpposite());
-                    built += touch == BUILT || worked && touch == GROUND ? 1 : 0;
+                    if (touch == BUILT && !worked && isRock(next)) {
+                        uneven = true;
+                    } else {
+                        built += touch == BUILT || worked && touch == GROUND ? 1 : 0;
+                    }
                 }
             }
             // A row of posts that are not equally high
@@ -129,8 +133,9 @@ public final class Logs {
         if (leaves > 0 && leaves >= built) {
             return false;
         }
-        // The trunks of big trees are not equally high everywhere, and some are too high to see their leaves from here
-        return built > 0 || mixed || uneven && low + high < POST && !leadsToLeaves(level, pos, Direction.UP, low, high);
+        // Branches lie against a trunk like beams against a post, and the trunks of big trees are not equally high everywhere.
+        // Some are too high to see their leaves from here
+        return built > 0 || mixed || (across > 0 || uneven && low + high < POST) && !leadsToLeaves(level, pos, Direction.UP, low, high);
     }
 
     /** How many logs of the same direction follow on this side. */
@@ -274,12 +279,17 @@ public final class Logs {
         return all;
     }
 
+    /** Trees grow beside it, and people build with it. */
+    private static boolean isRock(BlockState state) {
+        return state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.MOSSY_COBBLESTONE);
+    }
+
     /** Ground, and what grows on trees. */
     private static boolean isNatural(BlockState state) {
         return state.is(BlockTags.SUPPORTS_VEGETATION) || state.is(BlockTags.SAND) || state.is(BlockTags.SNOW) || state.is(BlockTags.NYLIUM) || state.is(BlockTags.WART_BLOCKS)
             || state.is(Blocks.BEE_NEST) || state.is(Blocks.SHROOMLIGHT) || state.is(Blocks.GRAVEL) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.COCOA) || state.is(Blocks.CREAKING_HEART)
             || state.is(Blocks.MANGROVE_ROOTS) || state.is(Blocks.MUDDY_MANGROVE_ROOTS) || state.is(Blocks.CLAY) || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM)
-            || state.is(Blocks.RED_MUSHROOM_BLOCK) || state.is(Blocks.BROWN_MUSHROOM_BLOCK) || state.is(Blocks.MUSHROOM_STEM);
+            || state.is(Blocks.RED_MUSHROOM_BLOCK) || state.is(Blocks.BROWN_MUSHROOM_BLOCK) || state.is(Blocks.MUSHROOM_STEM) || state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN) || state.is(Blocks.BAMBOO);
     }
 
     // ---------------------------------------------------------------- changes
