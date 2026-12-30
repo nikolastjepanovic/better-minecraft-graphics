@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "better-minecraft-graphics-test",
+  "version": "1.0.0",
+  "environment": "client",
+  "mixins": ["quiet.mixins.json"],
+  "entrypoints": { "client": ["betterminecraft.graphics.PlayTest"] }
+}

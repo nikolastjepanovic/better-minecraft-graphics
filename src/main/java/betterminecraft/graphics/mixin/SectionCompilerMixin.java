@@ -1,6 +1,7 @@
 package betterminecraft.graphics.mixin;
 
 import betterminecraft.graphics.Detail;
+import betterminecraft.graphics.Logs;
 import betterminecraft.graphics.Trees;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
@@ -24,10 +25,12 @@ abstract class SectionCompilerMixin {
     @Inject(method = "compile", at = @At("HEAD"))
     private void choose(SectionPos section, RenderSectionRegion region, VertexSorting sorting, SectionBufferBuilderPack buffers, CallbackInfoReturnable<SectionCompiler.Results> ci) {
         Detail.start(section);
+        Logs.start();
     }
 
     @Inject(method = "compile", at = @At("RETURN"))
     private void remember(SectionPos section, RenderSectionRegion region, VertexSorting sorting, SectionBufferBuilderPack buffers, CallbackInfoReturnable<SectionCompiler.Results> ci) {
+        Logs.finish();
         ((Detail.Result) (Object) ci.getReturnValue()).betterMinecraftGraphics$setMissing(Detail.finish());
     }
 }
