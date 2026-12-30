@@ -76,7 +76,12 @@ public final class Trees {
     }
 
     public static boolean isLog(BlockState state) {
-        return state.getBlock() instanceof RotatedPillarBlock && state.is(BlockTags.LOGS);
+        return Logs.isLog(state);
+    }
+
+    /** Does this log leave something of its place open, so that others can be seen behind it? */
+    public static boolean isOpen(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+        return Logs.isLog(state) && !Logs.isWhole(level, pos, state);
     }
 
     public static boolean isLeaves(BlockState state) {
@@ -120,13 +125,57 @@ public final class Trees {
 
     private static final int OPEN = 0, JOINED = 1, SOLID = 2;
 
+    /** Ends of a trunk: closed, goes on the same way, grows out of another log, roots. */
+    private static final int CLOSED = 0, ON = 1, OUT = 2, ROOTS = 3;
+
+    /** The shape of a log that grew. Without one it is a whole block, like the game draws it. */
     public static Shape trunk(BlockAndTintGetter level, BlockPos pos, BlockState state, BlockStateModel model) {
+        if (Logs.isWhole(level, pos, state)) {
+            return null;
+        }
         Kind kind = kind(state, model);
         if (kind == null) {
             return null;
         }
         Direction.Axis axis = state.getValue(RotatedPillarBlock.AXIS);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        long key = outline(level, pos, axis, at), mine = key;
+        int ends = 0;
+        for (int i = 0; i < 2; i++) {
+            Direction way = Direction.fromAxisAndDirection(axis, i == 0 ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
+            BlockPos there = pos.relative(way);
+            BlockState next = level.getBlockState(there);
+            int what = CLOSED;
+            if (isLog(next)) {
+                // Behind a whole block nobody sees the end. Behind another outline it would be a hole
+                if (Logs.isWhole(level, there, next)) {
+                    what = ON;
+                } else if (next.getValue(RotatedPillarBlock.AXIS) != axis) {
+                    what = OUT;
+                } else {
+                    what = Logs.isWorked(next) == kind.worked && outline(level, there, axis, at) == mine ? ON : CLOSED;
+                    if (what == CLOSED && i == 0 && axis == Direction.Axis.Y && !kind.worked && isAlone(mine) && !Logs.isWorked(next)) {
+                        what = ROOTS; // the log below stands in the ground, the roots begin on top of it
+                    }
+                }
+            } else if (i == 0 && axis == Direction.Axis.Y && !kind.worked && (next.is(BlockTags.DIRT) || next.is(BlockTags.SUBSTRATE_OVERWORLD) || next.is(BlockTags.SUPPORTS_VEGETATION))) {
+                what = ROOTS;
+            }
+            ends = ends << 2 | what;
+        }
+        key = key << 4 | ends;
+        int column = axis == Direction.Axis.Y && !kind.worked ? (pos.getX() * 7 + pos.getZ() * 13 & 3) << 3 | pos.getY() & 7 : 0;
+        key = key << 5 | column;
+        return kind.shape(key, k -> makeTrunk(kind, axis, k));
+    }
+
+    /** Nothing next to it on its four sides. */
+    private static boolean isAlone(long outline) {
+        return (outline >> 4 & 255) == 0;
+    }
+
+    /** What is around a log, and with that its outline: two bits for each side, one for each corner. */
+    private static long outline(BlockAndTintGetter level, BlockPos pos, Direction.Axis axis, BlockPos.MutableBlockPos at) {
         long key = axis.ordinal();
         for (int i = 0; i < 4; i++) {
             BlockState next = level.getBlockState(at.setWithOffset(pos, around(axis, i)));
@@ -139,20 +188,7 @@ public final class Trees {
             BlockState next = level.getBlockState(at.set(pos.getX() + a.getStepX() + b.getStepX(), pos.getY() + a.getStepY() + b.getStepY(), pos.getZ() + a.getStepZ() + b.getStepZ()));
             key = key << 1 | (isLog(next) && next.getValue(RotatedPillarBlock.AXIS) == axis ? 1 : 0);
         }
-        int ends = 0;
-        for (int i = 0; i < 2; i++) {
-            Direction way = Direction.fromAxisAndDirection(axis, i == 0 ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
-            BlockState next = level.getBlockState(at.setWithOffset(pos, way));
-            int what = !isLog(next) ? 0 : next.getValue(RotatedPillarBlock.AXIS) == axis ? 1 : 2; // closed, goes on, grows out of another one
-            if (i == 0 && what == 0 && axis == Direction.Axis.Y && !kind.worked && (next.is(BlockTags.DIRT) || next.is(BlockTags.SUBSTRATE_OVERWORLD) || next.is(BlockTags.SUPPORTS_VEGETATION))) {
-                what = 3; // roots
-            }
-            ends = ends << 2 | what;
-        }
-        key = key << 4 | ends;
-        int column = axis == Direction.Axis.Y && !kind.worked ? (pos.getX() * 7 + pos.getZ() * 13 & 3) << 3 | pos.getY() & 7 : 0;
-        key = key << 5 | column;
-        return kind.shape(key, k -> makeTrunk(kind, axis, k));
+        return key;
     }
 
     /** The branches of a trunk: into the leaves next to it and to logs that only touch its corner. */
@@ -174,7 +210,12 @@ public final class Trees {
         int limbs = 0;
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                boolean log = (dx != 0 || dz != 0) && !isLog(up) && isLog(level.getBlockState(at.set(pos.getX() + dx, pos.getY() + 1, pos.getZ() + dz)));
+                boolean log = false;
+                if ((dx != 0 || dz != 0) && !isLog(up)) {
+                    BlockState next = level.getBlockState(at.set(pos.getX() + dx, pos.getY() + 1, pos.getZ() + dz));
+                    // Not to one that somebody built with
+                    log = next.is(state.getBlock()) && isOpen(level, at.immutable(), next);
+                }
                 limbs = limbs << 1 | (log ? 1 : 0);
             }
         }
@@ -219,7 +260,6 @@ public final class Trees {
             next[i] = (int) (key >> 19 - 2 * i & 3);
         }
         boolean alone = next[0] == OPEN && next[1] == OPEN && next[2] == OPEN && next[3] == OPEN;
-        float t0 = low == 2 ? -.5F : 0, t1 = high == 2 ? 1.5F : 1;
         // points of the outline: a, b, looking to a, b, picture, and whether a side starts there
         List<float[]> outline = new ArrayList<>();
         int around = 12;
@@ -233,7 +273,7 @@ public final class Trees {
             for (int level = FAR; level <= NEAR; level++) {
             to.level = level;
             int every = level == FAR ? 2 : 1;
-            float[] rings = low != 3 ? new float[]{t0, t1} : level == FAR ? new float[]{-.06F, .3F, 1} : new float[]{-.06F, .12F, .34F, .66F, 1};
+            float[] rings = low != ROOTS ? new float[]{0, 1} : level == FAR ? new float[]{-.06F, .3F, 1} : new float[]{-.06F, .12F, .34F, .66F, 1};
             for (int r = 0; r + 1 < rings.length; r++) {
                 for (int i = 0; i < around; i += every) {
                     float[] p = outline.get(i), q = outline.get(i + every);
@@ -244,16 +284,15 @@ public final class Trees {
                         float t = rings[c == 0 || c == 3 ? r : r + 1];
                         int step = (c < 2 ? i : i + every) % around;
                         float wide = radius;
-                        if (low == 3) {
+                        if (low == ROOTS) {
                             float down = 1 - Math.clamp(t, 0, 1);
-                            float root = .55F + .45F * (float) Math.cos(step * Math.PI * 2 / around * (3 + (phase & 1)) + phase * 1.7);
-                            wide += down * down * down * (.10F + .34F * root);
+                            wide += down * down * down * root(step, around, phase);
                         }
-                        float move = kind.worked || axis != Direction.Axis.Y ? 0 : .055F * (float) Math.sin((y + t) * Math.PI / 4 + phase * 1.6);
-                        float turn = kind.worked || axis != Direction.Axis.Y ? 0 : .055F * (float) Math.sin((y + t) * Math.PI / 4 * 2 + phase * 2.3);
+                        float move = kind.worked || axis != Direction.Axis.Y ? 0 : sway(y + t, phase);
+                        float turn = kind.worked || axis != Direction.Axis.Y ? 0 : swing(y + t, phase);
                         points[c] = place(axis, .5F + o[0] * wide + move, .5F + o[1] * wide + turn, t);
                         ways[c] = place(axis, o[2], o[3], 0);
-                        shade[c] = low == 3 ? .62F + .38F * Math.clamp(t * 2, 0, 1) : 1;
+                        shade[c] = low == ROOTS ? .62F + .38F * Math.clamp(t * 2, 0, 1) : 1;
                     }
                     float u = i % 4 * .25F, wideU = .25F * every, v0 = 1 - Math.clamp(rings[r], 0, 1), v1 = 1 - Math.clamp(rings[r + 1], 0, 1);
                     if (axis == Direction.Axis.Y) {
@@ -263,15 +302,33 @@ public final class Trees {
                     }
                 }
             }
+            // Roots can hang over an edge, so they are closed below
+            if (low == ROOTS) {
+                List<float[]> foot = new ArrayList<>(List.of(new float[2]));
+                for (int i = 0; i <= around; i += every) {
+                    float wide = radius + root(i % around, around, phase);
+                    foot.add(new float[]{outline.get(i)[0] * wide, outline.get(i)[1] * wide});
+                }
+                cap(to, kind.side, axis, 0, foot, 1, .5F + sway(y - .06F, phase), .5F + swing(y - .06F, phase), -.06F);
+            }
             }
             to.level = 0;
             for (int e = 0; e < 2; e++) {
-                if ((e == 0 ? low : high) != 0) {
+                int what = e == 0 ? low : high;
+                if (what == ON || what == ROOTS) {
                     continue;
                 }
-                float move = kind.worked || axis != Direction.Axis.Y ? 0 : .055F * (float) Math.sin((y + e) * Math.PI / 4 + phase * 1.6);
-                float turn = kind.worked || axis != Direction.Axis.Y ? 0 : .055F * (float) Math.sin((y + e) * Math.PI / 4 * 2 + phase * 2.3);
-                cap(to, kind.end, axis, e, outline, radius, .5F + move, .5F + turn);
+                float move = kind.worked || axis != Direction.Axis.Y ? 0 : sway(y + e, phase);
+                float turn = kind.worked || axis != Direction.Axis.Y ? 0 : swing(y + e, phase);
+                if (what == OUT) {
+                    List<float[]> moved = new ArrayList<>();
+                    for (float[] o : outline) {
+                        moved.add(new float[]{.5F + move + o[0] * radius, .5F + turn + o[1] * radius, o[2], o[3], o[4], o[5]});
+                    }
+                    into(to, kind, axis, e, moved);
+                } else {
+                    cap(to, kind.end, axis, e, outline, radius, .5F + move, .5F + turn);
+                }
             }
             return to.finish();
         }
@@ -313,17 +370,56 @@ public final class Trees {
                 }
             }
             float u0 = round ? p[4] % 1 : Math.abs(da) > .001F ? Math.min(p[0], q[0]) : Math.min(p[1], q[1]), u1 = round ? u0 + .25F : u0 + length;
-            Vector3f[] points = {place(axis, p[0], p[1], t0), place(axis, p[0], p[1], t1), place(axis, q[0], q[1], t1), place(axis, q[0], q[1], t0)};
+            Vector3f[] points = {place(axis, p[0], p[1], 0), place(axis, p[0], p[1], 1), place(axis, q[0], q[1], 1), place(axis, q[0], q[1], 0)};
             Vector3f first = round ? place(axis, p[2], p[3], 0) : place(axis, na, nb, 0), last = round ? place(axis, q[2], q[3], 0) : first;
             to.add(kind.side, points, new Vector3f[]{first, first, last, last}, new float[]{1, 1, 1, 1}, u0, 1, u0, 0, u1, 0, u1, 1);
         }
         for (int e = 0; e < 2; e++) {
-            if ((e == 0 ? low : high) == 1 || (e == 0 && low == 3)) {
-                continue;
+            int what = e == 0 ? low : high;
+            if (what == OUT) {
+                into(to, kind, axis, e, outline);
+            } else if (what != ON) {
+                cap(to, kind.end, axis, e, outline, 1, 0, 0);
             }
-            cap(to, kind.end, axis, e, outline, 1, 0, 0);
         }
         return to.finish();
+    }
+
+    /** Goes on into the log that this one grows out of, thinner and thinner, so that it does not come out on its other side. */
+    private static void into(Builder to, Kind kind, Direction.Axis axis, int e, List<float[]> outline) {
+        float end = e == 0 ? -.5F : 1.5F, thin = .5F;
+        int size = outline.size();
+        List<float[]> last = new ArrayList<>();
+        for (float[] p : outline) {
+            last.add(new float[]{.5F + (p[0] - .5F) * thin, .5F + (p[1] - .5F) * thin});
+        }
+        for (int i = 0; i < size; i++) {
+            int j = (i + 1) % size;
+            float[] p = outline.get(i), q = outline.get(j);
+            float da = q[0] - p[0], db = q[1] - p[1], length = (float) Math.sqrt(da * da + db * db);
+            if (length < .001F) {
+                continue;
+            }
+            Vector3f way = place(axis, db / length, -da / length, 0);
+            Vector3f[] points = {place(axis, p[0], p[1], e), place(axis, last.get(i)[0], last.get(i)[1], end), place(axis, last.get(j)[0], last.get(j)[1], end), place(axis, q[0], q[1], e)};
+            float u0 = p[5] == 1 ? p[4] % 1 : 0, u1 = Math.min(1, u0 + (p[5] == 1 ? .25F : length));
+            to.add(kind.side, points, new Vector3f[]{way, way, way, way}, new float[]{1, 1, 1, 1}, u0, 1, u0, .5F, u1, .5F, u1, 1);
+        }
+        cap(to, kind.end, axis, e, last, 1, 0, 0, end);
+    }
+
+    /** A trunk is not quite straight. */
+    private static float sway(float y, int phase) {
+        return .055F * (float) Math.sin(y * Math.PI / 4 + phase * 1.6);
+    }
+
+    private static float swing(float y, int phase) {
+        return .055F * (float) Math.sin(y * Math.PI / 2 + phase * 2.3);
+    }
+
+    /** How far a root reaches out at the ground. */
+    private static float root(int step, int around, int phase) {
+        return .10F + .34F * (.55F + .45F * (float) Math.cos(step * Math.PI * 2 / around * (3 + (phase & 1)) + phase * 1.7));
     }
 
     private static float[] way(int i) {
@@ -332,6 +428,10 @@ public final class Trees {
 
     /** Closes the end of a trunk with the picture of its rings. */
     private static void cap(Builder to, BakedQuad.MaterialInfo end, Direction.Axis axis, int e, List<float[]> outline, float size, float moveA, float moveB) {
+        cap(to, end, axis, e, outline, size, moveA, moveB, e);
+    }
+
+    private static void cap(Builder to, BakedQuad.MaterialInfo end, Direction.Axis axis, int e, List<float[]> outline, float size, float moveA, float moveB, float t) {
         List<float[]> points = new ArrayList<>();
         for (float[] p : outline) {
             float a = moveA + p[0] * size, b = moveB + p[1] * size;
@@ -346,7 +446,7 @@ public final class Trees {
             Vector3f[] places = new Vector3f[4];
             float[] uv = new float[8];
             for (int c = 0; c < 4; c++) {
-                places[c] = place(axis, four[c][0], four[c][1], e);
+                places[c] = place(axis, four[c][0], four[c][1], t);
                 uv[c * 2] = Math.clamp(.5F + (four[c][0] - .5F) * .98F, 0, 1);
                 uv[c * 2 + 1] = Math.clamp(.5F + (four[c][1] - .5F) * .98F, 0, 1);
             }
@@ -363,9 +463,9 @@ public final class Trees {
             if ((limbs >> 8 - i & 1) == 1) {
                 int dx = i / 3 - 1, dz = i % 3 - 1;
                 to.level = NEAR;
-                limb(to, new Vector3f(.5F, .45F, .5F), new Vector3f(.5F + dx, 1.35F, .5F + dz), .40F, .38F, 8);
+                limb(to, new Vector3f(.5F, .45F, .5F), new Vector3f(.5F + dx, 1.35F, .5F + dz), .40F, .36F, 8);
                 to.level = FAR;
-                limb(to, new Vector3f(.5F, .45F, .5F), new Vector3f(.5F + dx, 1.35F, .5F + dz), .40F, .38F, 4);
+                limb(to, new Vector3f(.5F, .45F, .5F), new Vector3f(.5F + dx, 1.35F, .5F + dz), .40F, .36F, 4);
             }
         }
         to.level = NEAR;

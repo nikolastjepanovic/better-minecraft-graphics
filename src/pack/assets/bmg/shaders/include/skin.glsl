@@ -35,27 +35,28 @@ vec2 readSkin(vec2 uv, vec3 position, vec3 normal) {
     float slant = -dot(view, normal);
     if (shaped && deep > 0.002 && slant > 0.02 && textureLod(Relief, uv, 4.0).a < 0.992) {
         // One step in depth moves the point this far in the picture
-        vec2 way = vec2(dot(view, alongU) / along2, dot(view, alongV) / across2) / max(slant, 0.16) * deep;
-        float steps = mix(26.0, 12.0, slant), one = 1.0 / steps, t = grain(gl_FragCoord.xy) * one, before = 0.0, height = textureLod(Relief, uv, level).a, wasAbove = 1.0 - height;
+        vec2 way = vec2(dot(view, alongU) / along2, dot(view, alongV) / across2) / max(slant, 0.20) * deep;
+        // The further the look goes through the picture, the more steps. No grain here, on bark that would be seen as fine lines
+        float steps = clamp(length(way * size) / exp2(level) * 0.16, 8.0, 44.0), one = 1.0 / steps, t = one, before = 0.0;
         for (float i = 0.0; i < steps; i += 1.0) {
-            height = textureLod(Relief, insideTile(uv + way * t), level).a;
-            float above = 1.0 - t - height;
-            if (above <= 0.0) {
-                t = mix(before, t, wasAbove / max(wasAbove - above, 1e-4));
-                break;
-            }
+            if (1.0 - t <= textureLod(Relief, insideTile(uv + way * t), level).a) break;
             before = t;
-            wasAbove = above;
             t = min(t + one, 1.0);
+        }
+        // Then exactly where it runs into it
+        for (int i = 0; i < 5; i++) {
+            float half_ = 0.5 * (before + t);
+            if (1.0 - half_ <= textureLod(Relief, insideTile(uv + way * half_), level).a) t = half_;
+            else before = half_;
         }
         vec2 at = insideTile(uv + way * t);
         float facing = dot(normal, SunDirection.xyz);
         if (facing > 0.03 && t > 0.004) {
             vec2 up = vec2(dot(SunDirection.xyz, alongU) / along2, dot(SunDirection.xyz, alongV) / across2) / max(facing, 0.12) * deep;
             float shade = 0.0;
-            for (float i = 1.0; i <= 10.0; i += 1.0) {
-                float rise = t * (i - 0.6 * grain(gl_FragCoord.yx)) / 10.0;
-                shade = max(shade, (textureLod(Relief, insideTile(at + up * rise), level).a - (1.0 - t + rise)) / (0.012 + rise * 0.28));
+            for (float i = 1.0; i <= 12.0; i += 1.0) {
+                float rise = t * i * (0.4 + 0.05 * i) / 12.0;
+                shade = max(shade, (textureLod(Relief, insideTile(at + up * rise), level).a - (1.0 - t + rise) - 0.008) / (0.012 + rise * 0.28));
             }
             skinSun = 1.0 - clamp(shade, 0.0, 1.0);
         }

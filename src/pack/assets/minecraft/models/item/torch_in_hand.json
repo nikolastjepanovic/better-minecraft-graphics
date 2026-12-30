@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/template_torch_in_hand",
+  "textures": {
+    "torch": "minecraft:block/torch"
+  }
+}

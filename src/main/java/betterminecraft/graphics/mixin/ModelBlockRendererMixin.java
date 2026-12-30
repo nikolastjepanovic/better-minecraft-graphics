@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Trunks and leaves get the shapes of real trees. */
 @Mixin(ModelBlockRenderer.class)
@@ -78,6 +79,14 @@ abstract class ModelBlockRendererMixin {
                 resetTintCache();
                 ci.cancel();
             }
+        }
+    }
+
+    /** A round trunk does not hide what is next to it. */
+    @Inject(method = "shouldRenderFace", at = @At("HEAD"), cancellable = true)
+    private void seeBehindTrunks(BlockAndTintGetter level, BlockState state, Direction side, BlockPos next, CallbackInfoReturnable<Boolean> ci) {
+        if (Trees.isOpen(level, next, level.getBlockState(next))) {
+            ci.setReturnValue(true);
         }
     }
 

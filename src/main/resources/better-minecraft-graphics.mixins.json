@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "BaseAshSmokeParticleMixin",
-    "BlockMixin",
+    "BlockModelLighterCacheMixin",
+    "ClientLevelMixin",
     "MeshDataMixin",
     "SectionBufferBuilderMixin",
     "BossHealthOverlayMixin",
@@ -13,6 +14,7 @@
     "CubeMixin",
     "DirectoryListerMixin",
     "EntityModelSetMixin",
+    "FluidRendererMixin",
     "ModelBlockRendererMixin",
     "ModelPartAccessor",
     "SectionCompilerMixin",
