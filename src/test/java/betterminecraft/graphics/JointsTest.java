@@ -96,6 +96,8 @@ class JointsTest {
 
     private static final class World implements BlockAndTintGetter {
         private final Map<BlockPos, BlockState> blocks = new HashMap<>();
+        /** Also what goes from one log to another over a corner. */
+        private boolean branches;
 
         World set(int x, int y, int z, BlockState state) {
             blocks.put(new BlockPos(x, y, z), state);
@@ -212,6 +214,13 @@ class JointsTest {
             if (Trees.isLog(state)) {
                 Trees.Shape shape = Trees.trunk(world, pos, state, model(state));
                 if (shape != null) {
+                    if (world.branches) {
+                        for (BakedQuad quad : Trees.branches(world, pos, state, model(state)).quads()) {
+                            if (Trees.level(quad) != Trees.FAR) {
+                                add(faces, pos, quad.position0(), quad.position1(), quad.position2(), quad.position3());
+                            }
+                        }
+                    }
                     for (int i = 0; i < shape.quads().size(); i++) {
                         if (shape.levels()[i] != Trees.FAR) {
                             BakedQuad quad = shape.quads().get(i);
@@ -541,6 +550,18 @@ class JointsTest {
             }
             assertFalse(whole(cherry, 2, 5, 0), "cherry branch");
         }
+    }
+
+    /** Trunks that go on one block beside, in every direction and at every place where they sway differently. */
+    @Test
+    void bentTrunksAreClosed() {
+        BlockState oak = log(Blocks.OAK_LOG, Direction.Axis.Y);
+        check("bent trunks", 8 * 32, 6000, i -> {
+            int d = i % 8 < 4 ? i % 8 : i % 8 + 1, x = i / 8 % 4, y = i / 32;
+            World world = new World().fill(x, y, 0, x, y + 1, 0, oak).fill(x + d % 3 - 1, y + 2, d / 3 - 1, x + d % 3 - 1, y + 3, d / 3 - 1, oak);
+            world.branches = true;
+            return world;
+        });
     }
 
     /** How far a log reaches at one of its ends, in 16 directions. */

@@ -456,7 +456,7 @@ public final class Trees {
     /** How wide a trunk still is near an end that goes on beside itself: round like an elbow. */
     private static float bent(float t) {
         float down = 1 - t;
-        return 1 - .45F * down * down * down;
+        return 1 - .45F * down * down * down * down;
     }
 
     /** A trunk is not quite straight. */
@@ -514,9 +514,9 @@ public final class Trees {
             if ((limbs >> 8 - i & 1) == 1) {
                 int dx = i / 3 - 1, dz = i % 3 - 1;
                 to.level = NEAR;
-                limb(to, new Vector3f(.5F, .45F, .5F), new Vector3f(.5F + dx, 1.35F, .5F + dz), .40F, .36F, 8);
+                limb(to, new Vector3f(.5F, .45F, .5F), new Vector3f(.5F + dx, 1.35F, .5F + dz), .38F, .30F, 8);
                 to.level = FAR;
-                limb(to, new Vector3f(.5F, .45F, .5F), new Vector3f(.5F + dx, 1.35F, .5F + dz), .40F, .36F, 4);
+                limb(to, new Vector3f(.5F, .45F, .5F), new Vector3f(.5F + dx, 1.35F, .5F + dz), .38F, .30F, 4);
             }
         }
         to.level = NEAR;
@@ -557,6 +557,22 @@ public final class Trees {
             }
             float wide = Math.min(.25F, thick * 6.28F / around), u = i % 4 * .25F;
             to.add(to.side, points, ways, new float[]{.9F, .9F, .9F, .9F}, u, v, u, 0, u + wide, 0, u + wide, v);
+        }
+        // The ends of thick ones can look out of the trunk that they belong to
+        for (int e = 0; e < 2 && thick > .36F; e++) {
+            Vector3f way = new Vector3f(along).mul(e * 2 - 1);
+            for (int i = 0; i + 2 < around; i += 2) {
+                Vector3f[] points = new Vector3f[4];
+                float[] uv = new float[8];
+                for (int c = 0; c < 4; c++) {
+                    double w = (c == 0 ? 0 : i + c) * Math.PI * 2 / around;
+                    float a = (float) Math.cos(w), b = (float) Math.sin(w);
+                    points[c] = new Vector3f(p).mul(a).add(new Vector3f(q).mul(b)).mul(e == 0 ? thick : thin).add(e == 0 ? from : end);
+                    uv[c * 2] = .5F + a * .4F;
+                    uv[c * 2 + 1] = .5F + b * .4F;
+                }
+                to.add(to.side, points, new Vector3f[]{way, way, way, way}, new float[]{.9F, .9F, .9F, .9F}, uv);
+            }
         }
     }
 
