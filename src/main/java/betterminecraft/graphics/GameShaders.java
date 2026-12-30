@@ -28,7 +28,7 @@ public final class GameShaders {
     private static final String GLINT = """
             #ifdef GLINT
             vec4 glint = GlintAlpha * texture(GlintSampler, texCoordGlint);
-            color.rgb += glint.rgb * glint.rgb;
+            color.rgb += glint.rgb * glint.rgb * 0.30; // so that wood stays wood, and diamond stays diamond
             #endif
         """;
 
