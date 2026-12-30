@@ -125,8 +125,8 @@ public final class Trees {
 
     private static final int OPEN = 0, JOINED = 1, SOLID = 2;
 
-    /** Ends of a trunk: closed, goes on the same way, grows out of another log, roots, goes on with another outline. */
-    private static final int CLOSED = 0, ON = 1, OUT = 2, ROOTS = 3, WIDE = 4;
+    /** Ends of a trunk: closed, goes on the same way, grows out of another log, roots, goes on with another outline, goes on beside itself. */
+    private static final int CLOSED = 0, ON = 1, OUT = 2, ROOTS = 3, WIDE = 4, BENT = 5;
 
     /** The shape of a log that grew. Without one it is a whole block, like the game draws it. */
     public static Shape trunk(BlockAndTintGetter level, BlockPos pos, BlockState state, BlockStateModel model) {
@@ -163,6 +163,8 @@ public final class Trees {
                 }
             } else if (i == 0 && axis == Direction.Axis.Y && !kind.worked && isGround(next)) {
                 what = ROOTS;
+            } else if (axis == Direction.Axis.Y && !kind.worked && !next.canOcclude() && isBent(level, pos, state, i == 0 ? -1 : 1, at)) {
+                what = BENT;
             }
             ends = ends << 3 | what;
         }
@@ -174,6 +176,17 @@ public final class Trees {
 
     private static boolean isGround(BlockState state) {
         return state.is(BlockTags.DIRT) || state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.SUPPORTS_VEGETATION);
+    }
+
+    /** Trunks do not always go straight up. Nobody cut them where they go on one block beside, so there is bark. */
+    private static boolean isBent(BlockAndTintGetter level, BlockPos pos, BlockState state, int dy, BlockPos.MutableBlockPos at) {
+        for (int i = 0; i < 9; i++) {
+            BlockState next = level.getBlockState(at.set(pos.getX() + i % 3 - 1, pos.getY() + dy, pos.getZ() + i / 3 - 1));
+            if (i != 4 && next.is(state.getBlock()) && isOpen(level, at.immutable(), next)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Something around a log, open on one side at most, like at a slope. Another trunk beside it is no ground. */
@@ -295,7 +308,7 @@ public final class Trees {
             for (int level = FAR; level <= NEAR; level++) {
             to.level = level;
             int every = level == FAR ? 2 : 1;
-            float[] rings = low != ROOTS ? low != WIDE && high != WIDE ? new float[]{0, 1} : level == FAR ? new float[]{0, .5F, 1} : new float[]{0, .25F, .5F, .75F, 1} : level == FAR ? new float[]{-.06F, .3F, 1} : new float[]{-.06F, .12F, .34F, .66F, 1};
+            float[] rings = low != ROOTS ? low != WIDE && high != WIDE && low != BENT && high != BENT ? new float[]{0, 1} : level == FAR ? new float[]{0, .5F, 1} : new float[]{0, .25F, .5F, .75F, 1} : level == FAR ? new float[]{-.06F, .3F, 1} : new float[]{-.06F, .12F, .34F, .66F, 1};
             for (int r = 0; r + 1 < rings.length; r++) {
                 for (int i = 0; i < around; i += every) {
                     float[] p = outline.get(i), q = outline.get(i + every);
@@ -313,6 +326,8 @@ public final class Trees {
                         // Slowly as wide as the log that it meets
                         float meet = Math.max(low == WIDE ? (1 - t) * (1 - t) : 0, high == WIDE && t > 0 ? t * t : 0);
                         wide += Math.max(0, .5F - wide) * meet;
+                        wide *= low == BENT ? bent(t) : 1;
+                        wide *= high == BENT ? bent(1 - t) : 1;
                         float move = kind.worked || axis != Direction.Axis.Y ? 0 : sway(y + t, phase) * (1 - meet);
                         float turn = kind.worked || axis != Direction.Axis.Y ? 0 : swing(y + t, phase) * (1 - meet);
                         points[c] = place(axis, .5F + o[0] * wide + move, .5F + o[1] * wide + turn, t);
@@ -356,7 +371,7 @@ public final class Trees {
                     }
                     into(to, kind, axis, e, moved);
                 } else {
-                    cap(to, kind.end, axis, e, outline, radius, .5F + move, .5F + turn);
+                    cap(to, what == BENT ? kind.side : kind.end, axis, e, outline, what == BENT ? radius * bent(0) : radius, .5F + move, .5F + turn);
                 }
             }
             return to.finish();
@@ -409,7 +424,7 @@ public final class Trees {
                 into(to, kind, axis, e, outline);
             } else if (what != ON) {
                 // Where a trunk goes on, bark and not a cut
-                cap(to, what == WIDE ? kind.side : kind.end, axis, e, outline, 1, 0, 0);
+                cap(to, what == WIDE || what == BENT ? kind.side : kind.end, axis, e, outline, 1, 0, 0);
             }
         }
         return to.finish();
@@ -436,6 +451,12 @@ public final class Trees {
             to.add(kind.side, points, new Vector3f[]{way, way, way, way}, new float[]{1, 1, 1, 1}, u0, 1, u0, .5F, u1, .5F, u1, 1);
         }
         cap(to, kind.end, axis, e, last, 1, 0, 0, end);
+    }
+
+    /** How wide a trunk still is near an end that goes on beside itself: round like an elbow. */
+    private static float bent(float t) {
+        float down = 1 - t;
+        return 1 - .45F * down * down * down;
     }
 
     /** A trunk is not quite straight. */
