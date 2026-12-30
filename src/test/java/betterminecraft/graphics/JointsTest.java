@@ -524,10 +524,29 @@ class JointsTest {
         // A fallen tree with a mushroom on it
         World fallen = new World().fill(0, 0, 0, 9, 0, 0, dirt).fill(0, 1, 0, 0, 1, 0, oak).fill(2, 1, 0, 4, 1, 0, x).fill(3, 2, 0, 3, 2, 0, Blocks.RED_MUSHROOM.defaultBlockState());
         assertFalse(whole(fallen, 3, 1, 0));
+        // Cherry trees: the trunk only touches its branches, with one or two of them, and with an open end on top
+        BlockState up = log(Blocks.CHERRY_LOG, Direction.Axis.Y), side = log(Blocks.CHERRY_LOG, Direction.Axis.X), pink = Blocks.CHERRY_LEAVES.defaultBlockState();
+        for (int branches = 1; branches <= 2; branches++) {
+            World cherry = new World().fill(-3, -1, -3, 3, -1, 3, dirt).fill(0, 0, 0, 0, 7, 0, up).fill(1, 5, 0, 3, 5, 0, side).fill(4, 5, 0, 4, 8, 0, up).fill(3, 9, -1, 5, 10, 1, pink);
+            if (branches == 2) {
+                cherry.fill(-3, 4, 0, -1, 4, 0, side).fill(-4, 4, 0, -4, 7, 0, up).fill(-5, 8, -1, -3, 9, 1, pink);
+            }
+            for (int y = 0; y <= 7; y++) {
+                assertFalse(whole(cherry, 0, y, 0), "cherry trunk at " + y);
+            }
+            assertFalse(whole(cherry, 2, 5, 0), "cherry branch");
+        }
     }
 
     @Test
     void whatSomebodyBuiltIsWhole() {
+        // The frame of a house without leaves, and one below a tree with a floor on it
+        BlockState up = log(Blocks.CHERRY_LOG, Direction.Axis.Y), side = log(Blocks.CHERRY_LOG, Direction.Axis.X);
+        World frame = new World().fill(0, 0, 0, 0, 4, 0, up).fill(1, 4, 0, 4, 4, 0, side).fill(5, 0, 0, 5, 4, 0, up);
+        assertTrue(whole(frame, 0, 2, 0));
+        assertTrue(whole(frame, 5, 2, 0));
+        frame.fill(1, 3, 0, 4, 3, 0, Blocks.CHERRY_PLANKS.defaultBlockState()).fill(2, 5, 0, 4, 5, 0, Blocks.CHERRY_LEAVES.defaultBlockState());
+        assertTrue(whole(frame, 0, 2, 0));
         BlockState oak = log(Blocks.OAK_LOG, Direction.Axis.Y), lying = log(Blocks.OAK_LOG, Direction.Axis.X), planks = Blocks.OAK_PLANKS.defaultBlockState();
         // A beam on two posts, free all around
         World beam = new World().fill(0, 3, 0, 8, 3, 0, lying).fill(0, 0, 0, 0, 2, 0, oak).fill(8, 0, 0, 8, 2, 0, oak);

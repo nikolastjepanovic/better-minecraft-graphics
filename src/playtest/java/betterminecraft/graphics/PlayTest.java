@@ -153,7 +153,11 @@ public class PlayTest implements ClientModInitializer {
     /** Real trees of a real world must stay as they are. */
     private void trees() throws Exception {
         String[] biomes = {"forest", "birch_forest", "jungle", "old_growth_spruce_taiga", "dark_forest", "swamp", "cherry_grove", "savanna"};
+        String only = System.getenv("PLAYTEST_ONLY");
         for (String biome : biomes) {
+            if (only != null && !biome.matches(only)) {
+                continue;
+            }
             onServer(() -> {
                 var level = client.getSingleplayerServer().overworld();
                 var at = level.findClosestBiome3d(holder -> holder.is(net.minecraft.resources.Identifier.withDefaultNamespace(biome)), new net.minecraft.core.BlockPos(0, 80, 0), 6400, 32, 64);
