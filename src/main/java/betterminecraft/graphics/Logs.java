@@ -94,7 +94,7 @@ public final class Logs {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         int low = reach(level, pos, Direction.DOWN, POST, at), high = reach(level, pos, Direction.UP, POST, at);
         boolean worked = isWorked(state), mixed = false, uneven = false;
-        int leaves = 0, built = 0, across = 0, beside = -1;
+        int leaves = 0, built = 0, branches = 0, beside = -1;
         for (int y = -low; y <= high; y++) {
             mixed |= isWorked(level.getBlockState(at.set(pos.getX(), pos.getY() + y, pos.getZ()))) != worked;
             int logs = 0;
@@ -104,8 +104,10 @@ public final class Logs {
                 if (isLog(next)) {
                     if (next.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y) {
                         logs |= 1 << i;
+                    } else if (isWorked(next) || isLong(level, new BlockPos(pos.getX() + side.getStepX(), pos.getY() + y, pos.getZ() + side.getStepZ()), next)) {
+                        built++;
                     } else {
-                        across++;
+                        branches++;
                     }
                 } else if (isGrown(next)) {
                     leaves++;
@@ -130,12 +132,22 @@ public final class Logs {
             leaves++;
         }
         // A tree stays a tree, also with a few boards on it
-        if (leaves > 0 && leaves >= built) {
+        if (leaves > 0 && leaves >= built + branches) {
             return false;
         }
-        // Branches lie against a trunk like beams against a post, and the trunks of big trees are not equally high everywhere.
-        // Some are too high to see their leaves from here
-        return built > 0 || mixed || (across > 0 || uneven && low + high < POST) && !leadsToLeaves(level, pos, Direction.UP, low, high);
+        // The branches of cherry trees lie at the trunk and carry the leaves, which the trunk itself never touches
+        if (branches > 0 && built == 0 && !mixed && leadsToLeaves(level, pos, Direction.UP, low, high)) {
+            return false;
+        }
+        // The trunks of big trees are not equally high everywhere, and some are too high to see their leaves from here
+        return built + branches > 0 || mixed || uneven && low + high < POST && !leadsToLeaves(level, pos, Direction.UP, low, high);
+    }
+
+    /** Longer than a branch. */
+    private static boolean isLong(BlockGetter level, BlockPos pos, BlockState state) {
+        Direction ahead = Direction.fromAxisAndDirection(state.getValue(RotatedPillarBlock.AXIS), Direction.AxisDirection.POSITIVE);
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        return reach(level, pos, ahead.getOpposite(), BRANCH, at) + reach(level, pos, ahead, BRANCH, at) + 1 > BRANCH;
     }
 
     /** How many logs of the same direction follow on this side. */
@@ -289,7 +301,8 @@ public final class Logs {
         return state.is(BlockTags.SUPPORTS_VEGETATION) || state.is(BlockTags.SAND) || state.is(BlockTags.SNOW) || state.is(BlockTags.NYLIUM) || state.is(BlockTags.WART_BLOCKS)
             || state.is(Blocks.BEE_NEST) || state.is(Blocks.SHROOMLIGHT) || state.is(Blocks.GRAVEL) || state.is(Blocks.DIRT_PATH) || state.is(Blocks.COCOA) || state.is(Blocks.CREAKING_HEART)
             || state.is(Blocks.MANGROVE_ROOTS) || state.is(Blocks.MUDDY_MANGROVE_ROOTS) || state.is(Blocks.CLAY) || state.is(Blocks.PODZOL) || state.is(Blocks.MYCELIUM)
-            || state.is(Blocks.RED_MUSHROOM_BLOCK) || state.is(Blocks.BROWN_MUSHROOM_BLOCK) || state.is(Blocks.MUSHROOM_STEM) || state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN) || state.is(Blocks.BAMBOO);
+            || state.is(Blocks.RED_MUSHROOM_BLOCK) || state.is(Blocks.BROWN_MUSHROOM_BLOCK) || state.is(Blocks.MUSHROOM_STEM)
+            || state.is(Blocks.BAMBOO) || state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN);
     }
 
     // ---------------------------------------------------------------- changes
