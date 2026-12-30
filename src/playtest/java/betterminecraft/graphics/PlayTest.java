@@ -371,6 +371,10 @@ public class PlayTest implements ClientModInitializer {
         pause(250);
         List<Path> now = pictures();
         now.removeAll(before);
+        // Not before all of it is written
+        for (long size = -1; size != Files.size(now.getFirst()); pause(150)) {
+            size = Files.size(now.getFirst());
+        }
         Files.move(now.getFirst(), Path.of("screenshots", name + ".png"));
         System.out.println("PLAYTEST picture " + name);
     }
