@@ -111,6 +111,11 @@ public class PlayTest implements ClientModInitializer {
         return all;
     }
 
+    private static Scene hand(String thing) {
+        return new Scene("hand-" + thing.replaceAll("\\W+", "_"), build("6 0 8 10 3 8 oak_planks", "/item replace entity @p weapon.mainhand with minecraft:" + thing),
+            new double[][]{{8.4, 2, 3, 0, 5, 1}});
+    }
+
     private static List<Scene> scenes() {
         return List.of(
             // A beam that is free, then beside planks, then free again
@@ -145,6 +150,11 @@ public class PlayTest implements ClientModInitializer {
             // The torch in the hand and on blocks
             new Scene("torch", build("6 0 5 6 0 5 oak_planks", "6 1 5 6 1 5 torch", "8 0 5 8 1 5 oak_planks", "8 1 4 8 1 4 wall_torch[facing=north]", "10 0 5 10 1 5 oak_log", "10 1 4 10 1 4 wall_torch[facing=north]", "/item replace entity @p weapon.mainhand with minecraft:torch"),
                 new double[][]{{7.4, 2.2, 2.4, 0, 10, 1}, {8.4, 1.8, 3, 0, 5, 1}, {10.8, 1.9, 3.2, 10, 10, 1}}),
+            // Things in the hand: thick, with clean edges, and enchanted ones keep their colors
+            hand("diamond_axe[enchantments={efficiency:5}]"), hand("diamond_axe"), hand("iron_pickaxe[enchantments={efficiency:5}]"), hand("netherite_sword"), hand("bow"), hand("glass_bottle"), hand("lantern"), hand("wheat"),
+            // A trunk on a lower one: roots only grow in the ground
+            new Scene("roots", build("2 -1 3 14 -1 9 grass_block", "4 0 5 4 1 5 oak_log", "5 0 5 5 5 5 oak_log", "6 0 5 6 0 5 oak_log", "8 0 5 8 4 5 oak_log", "10 -1 5 10 4 5 oak_log", "12 -1 5 12 0 5 stone", "12 1 5 12 4 5 oak_log"),
+                new double[][]{{3, 3.4, 2.6, -25, 25}, {7, 2.6, 2.4, 0, 20}, {11, 2.6, 2.4, 0, 20}}),
             // Bark at a flat angle
             new Scene("flat", build("0 1 5 16 1 5 oak_log[axis=x]", "0 1 8 16 1 8 spruce_log[axis=x]", "0 0 5 16 0 5 oak_planks", "0 0 8 16 0 8 oak_planks"),
                 new double[][]{{0, 2.4, 6, -85, 8}, {16, 2.35, 7, 95, 6}, {0.5, 3, 5.2, -88, 14}}));
