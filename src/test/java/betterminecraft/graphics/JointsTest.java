@@ -543,6 +543,63 @@ class JointsTest {
         }
     }
 
+    /** How far a log reaches at one of its ends, in 16 directions. */
+    private static float[] reach(World world, int y, int end) {
+        BlockPos pos = new BlockPos(0, y, 0);
+        BlockState state = world.getBlockState(pos);
+        Trees.Shape shape = Trees.trunk(world, pos, state, model(state));
+        float[] far = new float[16];
+        for (int i = 0; i < shape.quads().size(); i++) {
+            if (shape.levels()[i] == Trees.FAR) {
+                continue;
+            }
+            BakedQuad quad = shape.quads().get(i);
+            for (Vector3fc p : new Vector3fc[]{quad.position0(), quad.position1(), quad.position2(), quad.position3()}) {
+                for (int d = 0; d < 16 && Math.abs(p.y() - end) < .001F; d++) {
+                    far[d] = Math.max(far[d], (p.x() - .5F) * (float) Math.cos(d * Math.PI / 8) + (p.z() - .5F) * (float) Math.sin(d * Math.PI / 8));
+                }
+            }
+        }
+        return far;
+    }
+
+    /** A hole is not the only thing that looks bad: no steps in the middle of a trunk. */
+    @Test
+    void trunksHaveNoSteps() {
+        BlockState oak = log(Blocks.OAK_LOG, Direction.Axis.Y), leaves = Blocks.OAK_LEAVES.defaultBlockState(), dirt = Blocks.DIRT.defaultBlockState();
+        for (int seed = 0; seed < 4000; seed++) {
+            Random random = new Random(seed);
+            // Ground on two sides at most
+            World slope = new World().fill(-2, -1, -2, 2, -1, 2, dirt).fill(-1, 6, -1, 1, 8, 1, leaves).fill(0, 0, 0, 0, 7, 0, oak);
+            Direction one = Direction.from2DDataValue(random.nextInt(4)), two = Direction.from2DDataValue(random.nextInt(4));
+            int high = random.nextInt(5), low = random.nextInt(5);
+            for (int y = 0; y < 5; y++) {
+                if (y < high) {
+                    slope.set(one.getStepX(), y, one.getStepZ(), dirt);
+                }
+                if (y < low) {
+                    slope.set(two.getStepX(), y, two.getStepZ(), dirt);
+                }
+            }
+            for (int y = 0; y < 7; y++) {
+                float[] below = reach(slope, y, 1), above = reach(slope, y + 1, 0);
+                for (int d = 0; d < 16; d++) {
+                    assertEquals(below[d], above[d], .002F, "step at " + y + " in " + slope);
+                }
+            }
+            // A second trunk beside a part of it. Looking from the other side there is no step either
+            World pair = new World().fill(-2, -1, -2, 2, -1, 2, dirt).fill(-1, 8, -1, 1, 9, 1, leaves).fill(0, 0, 0, 0, 8, 0, oak);
+            int from = random.nextInt(6), to = from + random.nextInt(8 - from);
+            pair.fill(1, from, 0, 1, to, 0, oak);
+            for (int y = 0; y < 8; y++) {
+                float[] below = reach(pair, y, 1), above = reach(pair, y + 1, 0);
+                for (int d = 4; d <= 12; d++) {
+                    assertEquals(below[d], above[d], .002F, "step at " + y + " in " + pair);
+                }
+            }
+        }
+    }
+
     @Test
     void whatSomebodyBuiltIsWhole() {
         // The frame of a house without leaves, and one below a tree with a floor on it
